@@ -1,5 +1,13 @@
 # Project Journal
 
+## 2026-07-22: Release builds must go through scripts/build-release.sh
+
+`android/key.properties` intentionally holds only `keyAlias` + `storeFile` — no passwords. The upload-keystore password lives in macOS Keychain (service `rpg-claude-upload-keystore`), and `scripts/build-release.sh` exports it as `RELEASE_STORE_PASSWORD`/`RELEASE_KEY_PASSWORD` before building. Running plain `flutter build appbundle --release` fails at `:app:signReleaseBundle` with a bare `NullPointerException` in `FinalizeBundleTask` (null passwords), and Flutter then prints a spurious "AGP 9+ new DSL" Flutter Fix box — a red herring, the project is on AGP 8.11.1. The script also adds `--obfuscate --split-debug-info=build/debug-info/`, which is the established prod build configuration.
+
+Related trap: `flutter clean` deletes `build/debug-info/`, which holds the deobfuscation symbols for already-shipped builds. Before cleaning, check whether the last shipped build's symbols still need preserving (Play Console needs them to deobfuscate stack traces).
+
+Shipped `1.0.3+8` (tag `v1.0.3+8`) with `targetSdk = 36` (Android 16; Flutter 3.41.3's default target). Phase-2 plan's dark-mode release shifted to `1.0.4+9` to keep Play build numbers monotonic. Build numbers `+7` and `+8` are both consumed on `main` now.
+
 ## 2026-04-30: Riverpod 2.x → 3.x migration (branch: chore/riverpod-3-migration)
 
 ### Migration outcome
