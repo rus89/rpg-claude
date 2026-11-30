@@ -1,5 +1,9 @@
 # Project Journal
 
+## 2026-11-30: Fastlane for Android releases
+
+The Production lane reuses the Keychain-backed signing script. The status lane reads the Play release lifecycle without opening an edit. Fastlane authenticates with short-lived credentials for the shared publisher using app-level permissions. The command setup is in docs/play_store.md.
+
 ## 2026-11-30: Identifying and validating government CSV snapshots
 
 On data.gov.rs, the dataset's last-modified date can reflect metadata edits. Use the reporting date in the resource filename for the app snapshot and verify the downloaded file against the resource checksum.

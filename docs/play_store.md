@@ -26,12 +26,33 @@ From project root:
 ./scripts/build-release.sh
 ```
 
-This runs `flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info/`. Output: `build/app/outputs/bundle/release/app-release.aab`. Upload this in Play Console. Keep `build/debug-info/` locally for crash symbolication (gitignored under `/build/`).
+This runs `flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info/`. Output: `build/app/outputs/bundle/release/app-release.aab`. Keep `build/debug-info/` locally for crash symbolication (gitignored under `/build/`).
+
+## Publish from the CLI
+
+With Homebrew Ruby 3.4, run from this project's root:
+
+```bash
+export PATH="$(brew --prefix ruby@3.4)/bin:$PATH"
+bundle install
+export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud-udahni/application_default_credentials.json"
+bundle exec fastlane android production_status
+```
+
+The shared `fastlane-publisher` Google Play service account uses app-level access and short-lived credentials. Keep the credential file in the local Cloud CLI profile.
+
+For the next release, bump the app version and add Serbian notes to `fastlane/metadata/android/sr/changelogs/<versionCode>.txt`. After the release checks pass, build, sign, and submit to Production:
+
+```bash
+bundle exec fastlane android production
+```
+
+Use `production_status` to follow the release through review and publication.
 
 ## Release config (already set)
 
 - `compileSdk` is 36 (required by some plugins; backward compatible).
-- `targetSdk` is 35 to meet [Google Play target API requirements](https://developer.android.com/google/play/requirements/target-sdk).
+- `targetSdk` is 36 (Android 16) to meet [Google Play target API requirements](https://developer.android.com/google/play/requirements/target-sdk).
 - `minSdk` follows Flutter default (21).
 
 ## Store listing (Play Console)

@@ -59,3 +59,8 @@ app.*.map.json
 # Play Store screenshot pipeline — raw captures are machine-generated
 /assets/screenshots/raw/
 
+# Fastlane and Bundler
+/.bundle/
+/vendor/bundle/
+/fastlane/README.md
+/fastlane/report.xml
