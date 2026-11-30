@@ -6,8 +6,9 @@ import 'package:rpg_claude/data/age_source.dart';
 
 void main() {
   group('AgeSource', () {
-    test('provides exactly 11 CSV sources', () {
-      expect(AgeSource.sources.length, 11);
+    test('includes the 8 June 2026 snapshot and all 11 earlier sources', () {
+      expect(AgeSource.sources.last.date, DateTime(2026, 6, 8));
+      expect(AgeSource.sources.length, 12);
     });
 
     test('all sources have non-empty URLs and valid dates', () {

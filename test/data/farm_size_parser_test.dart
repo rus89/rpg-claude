@@ -131,6 +131,24 @@ void main() {
       expect(records.first.regionCode, '1');
     });
 
+    test('parses underscore-separated size columns from data.gov.rs', () {
+      const csv =
+          'Reon;Regija;NazivRegije;SifraOpstine;NazivOpstineL;Broj_Ispod_5; Povrsina_Ispod_5 ;Broj_5_20; Povrsina_5_20 ;Broj_20_100; Povrsina_20_100 ;Broj_Preko_100; Povrsina_Preko_100 \n'
+          'GRAD BEOGRAD;01;GRAD BEOGRAD          ;013;Novi Beograd          ;1255; 2.438,7794 ;319; 2.783,2099 ;41; 1.440,4048 ;1; 1.595,0035 \n';
+      final records = FarmSizeParser.parse(utf8.encode(csv));
+      expect(records.length, 1);
+      final record = records.single;
+      expect(record.municipalityName, 'Novi Beograd');
+      expect(record.countUpTo5, 1255);
+      expect(record.areaUpTo5, closeTo(2438.7794, 0.0001));
+      expect(record.count5to20, 319);
+      expect(record.area5to20, closeTo(2783.2099, 0.0001));
+      expect(record.count20to100, 41);
+      expect(record.area20to100, closeTo(1440.4048, 0.0001));
+      expect(record.countOver100, 1);
+      expect(record.areaOver100, closeTo(1595.0035, 0.0001));
+    });
+
     test('handles dot-thousands separator in count fields', () {
       const csv =
           'Regija;NazivRegije;SifraOpstine;NazivOpstineL;Broj PG <=5;Povrsina Ukupno <=5;Broj PG 5-20;Povrsina Ukupno 5-20;Broj PG 20-100;Povrsina Ukupno 20-100;Broj PG >100;Povrsina Ukupno >100\n'

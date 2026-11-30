@@ -61,5 +61,10 @@ class AgeSource {
           'https://data.gov.rs/s/resources/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/20260108-073012/srbija-broj-gazdinstava-po-opshtinama-prema-opsegu-godina-31-12-2025.csv',
       date: DateTime(2025, 12, 31),
     ),
+    CsvSource(
+      url:
+          'https://data.gov.rs/s/resources/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/20260608-063655/srbija-broj-gazdinstava-po-opshtinama-prema-opsegu-godina-08-06-2026.csv',
+      date: DateTime(2026, 6, 8),
+    ),
   ];
 }

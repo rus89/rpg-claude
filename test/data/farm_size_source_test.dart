@@ -6,8 +6,9 @@ import 'package:rpg_claude/data/farm_size_source.dart';
 
 void main() {
   group('FarmSizeSource', () {
-    test('provides exactly 9 CSV sources', () {
-      expect(FarmSizeSource.sources.length, 9);
+    test('includes the 8 June 2026 snapshot and all 9 earlier sources', () {
+      expect(FarmSizeSource.sources.last.date, DateTime(2026, 6, 8));
+      expect(FarmSizeSource.sources.length, 10);
     });
 
     test('all sources have non-empty URLs and valid dates', () {

@@ -1,5 +1,11 @@
 # Project Journal
 
+## 2026-11-30: Identifying and validating government CSV snapshots
+
+On data.gov.rs, the dataset's last-modified date can reflect metadata edits. Use the reporting date in the resource filename for the app snapshot and verify the downloaded file against the resource checksum.
+
+The June 2026 farm-size CSV uses underscored headers such as `Broj_Ispod_5` and `Povrsina_Preko_100`. The publisher describes the same size categories, and the numeric fields use Serbian decimal formatting. Check parsed counts and totals when refreshing sources because an unrecognized header can yield an empty snapshot without a download error.
+
 ## 2026-07-22: Release builds must go through scripts/build-release.sh
 
 `android/key.properties` intentionally holds only `keyAlias` + `storeFile` — no passwords. The upload-keystore password lives in macOS Keychain (service `rpg-claude-upload-keystore`), and `scripts/build-release.sh` exports it as `RELEASE_STORE_PASSWORD`/`RELEASE_KEY_PASSWORD` before building. Running plain `flutter build appbundle --release` fails at `:app:signReleaseBundle` with a bare `NullPointerException` in `FinalizeBundleTask` (null passwords), and Flutter then prints a spurious "AGP 9+ new DSL" Flutter Fix box — a red herring, the project is on AGP 8.11.1. The script also adds `--obfuscate --split-debug-info=build/debug-info/`, which is the established prod build configuration.

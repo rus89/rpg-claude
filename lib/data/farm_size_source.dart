@@ -53,5 +53,10 @@ class FarmSizeSource {
           'https://data.gov.rs/s/resources/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/20260108-073041/srbija-broj-gazdinstava-po-opshtinama-prema-velichini-gazdinstava-31-12-2025.csv',
       date: DateTime(2025, 12, 31),
     ),
+    CsvSource(
+      url:
+          'https://data.gov.rs/s/resources/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/20260608-063626/srbija-broj-gazdinstava-po-opshtinama-prema-velichini-gazdinstava-08-06-2026.csv',
+      date: DateTime(2026, 6, 8),
+    ),
   ];
 }

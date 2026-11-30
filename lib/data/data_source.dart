@@ -75,6 +75,11 @@ class DataSource {
           'https://data.gov.rs/s/resources/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/20260108-073108/srbija-broj-gazdinstava-po-opshtinama-prema-organizatsionom-obliku-31-12-2025.csv',
       date: DateTime(2025, 12, 31),
     ),
+    CsvSource(
+      url:
+          'https://data.gov.rs/s/resources/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/20260608-063544/srbija-broj-gazdinstava-po-opshtinama-prema-organizatsionom-obliku-08-06-2026.csv',
+      date: DateTime(2026, 6, 8),
+    ),
   ];
 
   // Fetches raw bytes for a single CSV URL.

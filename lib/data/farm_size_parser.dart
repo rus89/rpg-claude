@@ -12,14 +12,30 @@ class FarmSizeParser {
     'regionName': ['nazivregije'],
     'municipalityCode': ['sifraopstine'],
     'municipalityName': ['nazivopstinel'],
-    'countUpTo5': ['broj pg <=5', 'broj pg <= 5'],
-    'areaUpTo5': ['povrsina ukupno <=5', 'povrsina ukupno <= 5'],
-    'count5to20': ['broj pg 5-20', 'broj pg 5 - 20'],
-    'area5to20': ['povrsina ukupno 5-20', 'povrsina ukupno 5 - 20'],
-    'count20to100': ['broj pg 20-100', 'broj pg 20 - 100'],
-    'area20to100': ['povrsina ukupno 20-100', 'povrsina ukupno 20 - 100'],
-    'countOver100': ['broj pg >100', 'broj pg > 100'],
-    'areaOver100': ['povrsina ukupno >100', 'povrsina ukupno > 100'],
+    'countUpTo5': ['broj pg <=5', 'broj pg <= 5', 'broj_ispod_5'],
+    'areaUpTo5': [
+      'povrsina ukupno <=5',
+      'povrsina ukupno <= 5',
+      'povrsina_ispod_5',
+    ],
+    'count5to20': ['broj pg 5-20', 'broj pg 5 - 20', 'broj_5_20'],
+    'area5to20': [
+      'povrsina ukupno 5-20',
+      'povrsina ukupno 5 - 20',
+      'povrsina_5_20',
+    ],
+    'count20to100': ['broj pg 20-100', 'broj pg 20 - 100', 'broj_20_100'],
+    'area20to100': [
+      'povrsina ukupno 20-100',
+      'povrsina ukupno 20 - 100',
+      'povrsina_20_100',
+    ],
+    'countOver100': ['broj pg >100', 'broj pg > 100', 'broj_preko_100'],
+    'areaOver100': [
+      'povrsina ukupno >100',
+      'povrsina ukupno > 100',
+      'povrsina_preko_100',
+    ],
   };
 
   static const _requiredColumns = [

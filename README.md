@@ -28,9 +28,9 @@ Explore farm statistics across 170+ municipalities with interactive charts, tren
 
 ### Three Datasets
 
-- **Farm Registry (RPG)** — Active and registered farms by municipality and organizational form (12 snapshots, 2018–2025)
-- **Farm Size Distribution** — Farms categorized by land area (≤5 ha, 5–20 ha, 20–100 ha, >100 ha) with counts and total hectares (9 snapshots)
-- **Age Structure** — Farm operator counts by 10-year age brackets (11 snapshots)
+- **Farm Registry (RPG)** — Active and registered farms by municipality and organizational form (13 snapshots, 2018–2026)
+- **Farm Size Distribution** — Farms categorized by land area (≤5 ha, 5–20 ha, 20–100 ha, >100 ha) with counts and total hectares (10 snapshots)
+- **Age Structure** — Farm operator counts by 10-year age brackets (12 snapshots)
 
 ### Five Screens
 
@@ -71,9 +71,9 @@ All data is fetched at runtime from [data.gov.rs](https://data.gov.rs) — the a
 
 | Dataset | Contents | Snapshots |
 |---|---|---|
-| Farm Registry (RPG) | Active/registered farms by municipality × org form | 12 (2018–2025) |
-| Farm Size Distribution | Farm counts and area by size bracket | 9 (2018–2025) |
-| Age Structure | Operator counts by 10-year age bracket | 11 (2018–2025) |
+| Farm Registry (RPG) | Active/registered farms by municipality × org form | 13 (2018–2026) |
+| Farm Size Distribution | Farm counts and area by size bracket | 10 (2018–2026) |
+| Age Structure | Operator counts by 10-year age bracket | 12 (2018–2026) |
 
 > **Disclaimer:** This is an independent project. It is not affiliated with or endorsed by any Serbian government body.
 
