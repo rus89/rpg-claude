@@ -14,6 +14,7 @@ import '../../data/name_resolver.dart';
 import '../../data/serbian_normalise.dart';
 import '../../layout/breakpoints.dart';
 import '../../layout/screen_scaffold.dart';
+import '../../widgets/guidance.dart';
 import '../../providers/age_provider.dart';
 import '../../providers/data_provider.dart';
 import '../../providers/farm_size_provider.dart';
@@ -111,6 +112,7 @@ class _TrendoviScreenState extends ConsumerState<TrendoviScreen> {
       error: (e, _) => Center(child: Text('Greška: $e')),
       data: (snapshots) {
         return ScreenScaffold(
+          guidanceKey: GuidanceScreen.trends,
           title: 'Trendovi',
           child: RefreshIndicator(
             onRefresh: () async {

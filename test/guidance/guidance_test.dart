@@ -1,0 +1,150 @@
+// ABOUTME: Verifies the farm-data introduction and persistent contextual guidance.
+// ABOUTME: Exercises completion, skip, replay, dismissal, and resetting hints.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rpg_claude/data/preferences.dart';
+import 'package:rpg_claude/providers/preferences_provider.dart';
+import 'package:rpg_claude/widgets/guidance.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  late Preferences prefs;
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = Preferences(await SharedPreferences.getInstance());
+  });
+
+  Future<void> launch(WidgetTester tester, Widget child) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [preferencesProvider.overrideWith((ref) async => prefs)],
+        child: MaterialApp(home: child),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('skip persists and a later launch opens the app', (tester) async {
+    await launch(tester, const GuidanceGate(child: Text('App content')));
+    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
+    expect(prefs.onboardingSeen, isTrue);
+    expect(find.text('App content'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await launch(tester, const GuidanceGate(child: Text('App content')));
+    expect(find.text('App content'), findsOneWidget);
+    expect(find.text('Upoznaj GeoAgro Srbiju'), findsNothing);
+  });
+
+  testWidgets('finish after all pages persists completion', (tester) async {
+    await launch(tester, const GuidanceGate(child: Text('App content')));
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Dalje'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Podaci imaju datum'), findsOneWidget);
+    await tester.tap(find.text('Počni istraživanje'));
+    await tester.pumpAndSettle();
+    expect(prefs.onboardingSeen, isTrue);
+    expect(find.text('App content'), findsOneWidget);
+  });
+
+  testWidgets(
+    'swipe and back navigation work on a small display with large text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [preferencesProvider.overrideWith((ref) async => prefs)],
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: const GuidanceGate(child: Text('App content')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('2 od 5'), findsOneWidget);
+      await tester.tap(find.text('Nazad'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 od 5'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('dismissing a tip keeps entered screen values', (tester) async {
+    await launch(
+      tester,
+      const Scaffold(
+        body: ScreenGuidance(
+          screen: GuidanceScreen.municipalities,
+          child: Center(child: TextField()),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Novi Sad');
+    await tester.tap(find.byTooltip('Sakrij savet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Novi Sad'), findsOneWidget);
+  });
+
+  testWidgets('hint dismissal survives remount and reset restores hints', (
+    tester,
+  ) async {
+    await launch(
+      tester,
+      const Scaffold(
+        body: ScreenGuidance(screen: GuidanceScreen.map, child: Text('Map')),
+      ),
+    );
+    expect(find.textContaining('Dodirni opštinu'), findsOneWidget);
+    await tester.tap(find.byTooltip('Sakrij savet'));
+    await tester.pumpAndSettle();
+    expect(prefs.isHintDismissed('map'), isTrue);
+    await tester.pumpWidget(const SizedBox());
+    await launch(
+      tester,
+      Scaffold(
+        appBar: AppBar(
+          actions: const [GuidanceHelpButton(screen: GuidanceScreen.map)],
+        ),
+        body: const Column(
+          children: [
+            GuidanceActions(),
+            Expanded(
+              child: ScreenGuidance(
+                screen: GuidanceScreen.map,
+                child: Text('Map'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.textContaining('Dodirni opštinu'), findsNothing);
+    await tester.tap(find.byTooltip('Pomoć za ekran'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Dodirni opštinu'), findsOneWidget);
+    await tester.tap(find.text('Zatvori'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ponovi uvod'));
+    await tester.pumpAndSettle();
+    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
+    expect(find.text('Map'), findsOneWidget);
+    expect(find.textContaining('Dodirni opštinu'), findsOneWidget);
+  });
+}

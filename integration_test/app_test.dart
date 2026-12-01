@@ -17,6 +17,10 @@ void main() {
   ) async {
     app.main();
     await tester.pumpAndSettle(const Duration(seconds: 30));
+    if (find.text('Preskoči').evaluate().isNotEmpty) {
+      await tester.tap(find.text('Preskoči'));
+      await tester.pumpAndSettle(const Duration(seconds: 30));
+    }
 
     // After data loads, loading screen should be gone
     expect(find.text('Učitavanje podataka...'), findsNothing);

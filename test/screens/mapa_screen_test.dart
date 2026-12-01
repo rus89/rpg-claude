@@ -122,7 +122,17 @@ void main() {
 
     expect(find.text('Barajevo'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(
+      find.descendant(
+        of: find
+            .ancestor(
+              of: find.text('Barajevo'),
+              matching: find.byType(SingleChildScrollView),
+            )
+            .first,
+        matching: find.byIcon(Icons.close),
+      ),
+    );
     await tester.pump();
 
     expect(find.text('Barajevo'), findsNothing);
