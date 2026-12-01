@@ -120,35 +120,46 @@ class _PregledBody extends StatelessWidget {
           'Opštine: ${fmt.format(municipalityCount)}',
         ),
         const SizedBox(height: 16),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _SummaryCard(
-                  label: 'Ukupno registrovanih',
-                  value: fmt.format(totalRegistered),
-                  delta: _delta(totalRegistered, prevRegistered),
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cards = [
+              _SummaryCard(
+                label: 'Ukupno registrovanih',
+                value: fmt.format(totalRegistered),
+                delta: _delta(totalRegistered, prevRegistered),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SummaryCard(
-                  label: 'Aktivnih gazdinstava',
-                  value: fmt.format(totalActive),
-                  delta: _delta(totalActive, prevActive),
-                ),
+              _SummaryCard(
+                label: 'Aktivnih gazdinstava',
+                value: fmt.format(totalActive),
+                delta: _delta(totalActive, prevActive),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SummaryCard(
-                  label: 'Stopa aktivnosti',
-                  value:
-                      '${activityRate.toStringAsFixed(1).replaceAll('.', ',')}%',
-                ),
+              _SummaryCard(
+                label: 'Stopa aktivnosti',
+                value:
+                    '${activityRate.toStringAsFixed(1).replaceAll('.', ',')}%',
               ),
-            ],
-          ),
+            ];
+            const gap = 12.0;
+            final cardWidth = (constraints.maxWidth - gap * 2) / cards.length;
+            // Allow six ems for label words inside each card's 16 dp padding.
+            final labelSize = Theme.of(context).textTheme.bodySmall!.fontSize!;
+            final minLabelWidth =
+                MediaQuery.textScalerOf(context).scale(labelSize) * 6;
+            if (cardWidth - 32 < minLabelWidth) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: gap,
+                children: cards,
+              );
+            }
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: gap,
+                children: [for (final card in cards) Expanded(child: card)],
+              ),
+            );
+          },
         ),
         const SizedBox(height: 24),
         _BarChartSection(latest: latest),
@@ -284,9 +295,11 @@ class _FarmSizeSummary extends ConsumerWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  '${b.$1}: ${(b.$2 / totalFarms * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
-                                  style: const TextStyle(fontSize: 12),
+                                Flexible(
+                                  child: Text(
+                                    '${b.$1}: ${(b.$2 / totalFarms * 100).toStringAsFixed(1).replaceAll('.', ',')}%',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
                                 ),
                               ],
                             ),
@@ -919,14 +932,16 @@ class _SummaryCard extends StatelessWidget {
                         : Colors.red.shade700,
                   ),
                   const SizedBox(width: 2),
-                  Text(
-                    delta!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isPositive
-                          ? Colors.green.shade700
-                          : Colors.red.shade700,
+                  Flexible(
+                    child: Text(
+                      delta!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isPositive
+                            ? Colors.green.shade700
+                            : Colors.red.shade700,
+                      ),
                     ),
                   ),
                 ],

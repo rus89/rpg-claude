@@ -236,4 +236,4 @@ Milan chose Udahni as the app-family style reference while retaining GeoAgro's o
 
 The seven organization names do not fit side by side on a phone, and splitting them at the first space hides their meaning. Compact overview layouts pair each full category with its count and a proportional bar. Wide layouts wrap complete captions and reserve their measured scaled-text height. Municipality details already pair full category names and counts in a list.
 
-A separate enlarged-text limitation remains in the farm-size legend: its unbounded label rows can overflow at 200% text on a 411-pixel phone. Organization-category regression tests isolate secondary datasets so their assertions target the affected layout.
+Farm-size legend entries wrap within the available width. Summary cards stack when the phone width and system font size would split a heading mid-word. The normal phone layout keeps the three totals side by side.
