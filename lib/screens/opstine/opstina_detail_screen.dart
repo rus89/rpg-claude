@@ -10,6 +10,7 @@ import '../../data/name_resolver.dart';
 import '../../data/serbian_normalise.dart';
 import '../../layout/breakpoints.dart';
 import '../../layout/screen_scaffold.dart';
+import '../../widgets/guidance.dart';
 import '../../providers/age_provider.dart';
 import '../../providers/data_provider.dart';
 import '../../providers/farm_size_provider.dart';
@@ -185,6 +186,7 @@ class OpstinaDetailScreen extends ConsumerWidget {
 
         return ScreenScaffold(
           title: municipalityName,
+          guidanceKey: GuidanceScreen.municipality,
           child: RefreshIndicator(
             onRefresh: () async {
               final farmSizeState = ref.read(farmSizeRepositoryProvider);

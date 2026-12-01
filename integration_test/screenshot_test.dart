@@ -10,6 +10,9 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:rpg_claude/data/preferences.dart';
+import 'package:rpg_claude/widgets/guidance.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:rpg_claude/main.dart' as app;
@@ -38,6 +41,11 @@ void main() {
 
     // 1. Launch the real app. Do NOT await — app.main() calls runApp() which
     //    never returns; awaiting hangs the test forever.
+    final preferences = Preferences(await SharedPreferences.getInstance());
+    await preferences.setOnboardingSeen(true);
+    for (final screen in GuidanceScreen.values) {
+      await preferences.dismissHint(screen.id);
+    }
     app.main();
 
     // 2. Wait until the home-screen anchor widget is in the tree.

@@ -9,11 +9,13 @@ import 'package:rpg_claude/data/fetch_error.dart';
 import 'package:rpg_claude/data/models/snapshot.dart';
 import 'package:rpg_claude/navigation/router.dart';
 import 'package:rpg_claude/providers/data_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('offline startup offers static help and a working retry', (
     tester,
   ) async {
+    SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
       appName: 'GeoAgro Srbija',
       packageName: 'com.serbiaOpenData.rpg_claude',
@@ -34,6 +36,9 @@ void main() {
       UncontrolledProviderScope(container: container, child: const App()),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
     expect(find.text(FetchError.noInternet.message), findsOneWidget);
     await tester.tap(find.text('O aplikaciji i pomoć'));
     await tester.pumpAndSettle();
@@ -46,6 +51,16 @@ void main() {
     expect(find.text('Politika privatnosti'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Vodič kroz aplikaciju'), 150);
     expect(find.text('Vodič kroz aplikaciju'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Ponovi uvod'), 150);
+    await tester.tap(find.text('Ponovi uvod'));
+    await tester.pumpAndSettle();
+    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
+    expect(
+      container.read(routerProvider).routeInformationProvider.value.uri.path,
+      '/o-aplikaciji',
+    );
     container.read(routerProvider).go('/pregled');
     await tester.pumpAndSettle();
     expect(find.text(FetchError.noInternet.message), findsOneWidget);

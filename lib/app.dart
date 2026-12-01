@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'navigation/router.dart';
 import 'theme.dart';
+import 'widgets/guidance.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -16,6 +17,7 @@ class App extends ConsumerWidget {
       title: 'GeoAgro Srbija',
       routerConfig: router,
       theme: appTheme,
+      builder: (context, child) => GuidanceGate(child: child!),
       debugShowCheckedModeBanner: false,
     );
   }

@@ -12,6 +12,7 @@ import '../../layout/breakpoints.dart';
 import '../../layout/screen_scaffold.dart';
 import '../../providers/package_info_provider.dart';
 import '../../theme.dart';
+import '../../widgets/guidance.dart';
 
 const _playStoreUrl =
     'https://play.google.com/store/apps/details?id=com.serbiaOpenData.rpg_claude';
@@ -215,6 +216,8 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
                 context,
               ).textTheme.titleMedium?.copyWith(fontSize: 18),
             ),
+            const SizedBox(height: 16),
+            const GuidanceActions(),
             const SizedBox(height: 16),
             const _TabGuide(
               tabName: 'Pregled',

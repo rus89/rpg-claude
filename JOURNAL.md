@@ -209,3 +209,7 @@ Kimi Code now follows the same project conventions as Claude Code:
 Static About/help remains available without RPG data. The router gates data screens while permitting About, so a network failure does not hide source information, feedback, or privacy. Feedback can omit the version when platform metadata is unavailable; its copyable email fallback remains usable. Serbia Open Data's portfolio and privacy links share the rus89.github.io/serbia-open-data-website base. Each overview dataset displays its own snapshot date because their latest available dates may differ.
 
 Flutter checks use the locally verified 3.41.3 SDK and existing committed generated providers; no generation or signing is needed for analysis and tests.
+
+## 2026-12-01: Farm-data guidance
+
+GeoAgro's introduction is independent of dataset loading, so an unavailable data source cannot hide onboarding or About replay. Completion and skip share the existing onboarding preference. Contextual hints use stable screen identifiers, including one shared identifier for all municipality detail pages, and screen help remains available after dismissal. Replaying the introduction restores dismissed hints. The screenshot integration seeds real preferences before normal startup so marketing captures remain focused on data screens.
