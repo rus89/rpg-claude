@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/preferences_provider.dart';
+import 'action_card.dart';
 
 final _guidanceRevision = NotifierProvider<_GuidanceRevision, int>(
   _GuidanceRevision.new,
@@ -330,10 +331,12 @@ class GuidanceActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final prefs = ref.watch(preferencesProvider).asData?.value;
-    return OutlinedButton.icon(
-      icon: const Icon(Icons.school_outlined),
-      label: const Text('Ponovi uvod'),
-      onPressed: prefs == null
+    return ActionCard(
+      icon: Icons.replay,
+      title: 'Ponovi uvod',
+      subtitle: 'Kratak vodič kroz aplikaciju',
+      semanticsLabel: 'Ponovi uvod kroz aplikaciju',
+      onTap: prefs == null
           ? null
           : () async {
               await prefs.resetHints();

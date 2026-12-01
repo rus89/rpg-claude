@@ -219,3 +219,7 @@ Inline guidance uses short actions and occupies at most 40% of the available scr
 ## 2026-12-01: About identity
 
 GeoAgro's About header follows Udahni's centered identity: its existing 80-pixel app icon, app name, Serbia Open Data publisher, app-specific description, and package version including build number. Information cards remain ahead of actions and the guide. The launcher icon is also a bundled Flutter asset so the same identity appears inside the app.
+
+## 2026-12-01: About replay action
+
+About ends with the introduction replay action, directly after privacy. The introduction contains the tab walkthrough, so About does not repeat static tab descriptions. Publisher, rating, feedback, privacy, and replay share one action card to keep their styling and accessibility consistent.

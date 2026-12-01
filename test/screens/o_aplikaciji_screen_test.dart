@@ -11,6 +11,8 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:rpg_claude/screens/o_aplikaciji/o_aplikaciji_screen.dart';
 import 'package:rpg_claude/theme.dart';
 import 'package:rpg_claude/providers/package_info_provider.dart';
+import 'package:rpg_claude/widgets/guidance.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 void main() {
@@ -105,14 +107,116 @@ void main() {
     expect(find.byType(InkWell), findsWidgets);
   });
 
-  testWidgets('shows guide for all 4 main tabs', (tester) async {
+  for (final width in [390.0, 1200.0]) {
+    testWidgets('ends with a full-width replay card at width $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      SharedPreferences.setMockInitialValues({'onboardingSeen': true});
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: appTheme,
+            home: const Scaffold(body: OAplikacijiScreen()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final replay = find.ancestor(
+        of: find.text('Ponovi uvod'),
+        matching: find.byType(InkWell),
+      );
+      expect(replay, findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+      expect(find.text('Kratak vodič kroz aplikaciju'), findsOneWidget);
+      expect(
+        find.descendant(of: replay, matching: find.byIcon(Icons.replay)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: replay, matching: find.byIcon(Icons.chevron_right)),
+        findsOneWidget,
+      );
+      final privacy = find.ancestor(
+        of: find.text('Politika privatnosti'),
+        matching: find.byType(InkWell),
+      );
+      final replayRect = tester.getRect(replay);
+      final privacyRect = tester.getRect(privacy);
+      expect(replayRect.left, privacyRect.left);
+      expect(replayRect.right, privacyRect.right);
+      expect(replayRect.top - privacyRect.bottom, 12);
+      final precedingCards = [
+        find.text('Izvor podataka'),
+        find.text('Sve aplikacije'),
+        find.text('Oceni aplikaciju'),
+        find.text('Pošalji povratnu informaciju'),
+        find.text('Politika privatnosti'),
+        find.text('Ponovi uvod'),
+      ];
+      for (var i = 1; i < precedingCards.length; i++) {
+        expect(
+          tester.getTopLeft(precedingCards[i]).dy,
+          greaterThan(tester.getTopLeft(precedingCards[i - 1]).dy),
+        );
+      }
+      final content =
+          tester
+                  .widget<SingleChildScrollView>(
+                    find.byType(SingleChildScrollView),
+                  )
+                  .child!
+              as Column;
+      expect(content.children.last, isA<GuidanceActions>());
+      for (final label in [
+        'Vodič kroz aplikaciju',
+        'Pregled',
+        'Opštine',
+        'Trendovi',
+        'Mapa',
+      ]) {
+        expect(find.text(label), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('replay card edge opens the introduction and returns to About', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'onboardingSeen': true,
+      'dismissedHints': ['map'],
+    });
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: OAplikacijiScreen())),
+      ProviderScope(
+        child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
+      ),
     );
-    await tester.scrollUntilVisible(find.text('Pregled'), 100);
-    expect(find.text('Pregled'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Opštine'), 100);
-    expect(find.text('Opštine'), findsOneWidget);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Ponovi uvod'), 150);
+    final replay = find.ancestor(
+      of: find.text('Ponovi uvod'),
+      matching: find.byType(InkWell),
+    );
+    expect(replay, findsOneWidget);
+    await tester.tapAt(tester.getTopRight(replay) + const Offset(-4, 4));
+    await tester.pumpAndSettle();
+    expect(find.byType(Introduction), findsOneWidget);
+    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    expect(find.text('1 od 5'), findsOneWidget);
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Introduction), findsNothing);
+    expect(find.byType(OAplikacijiScreen), findsOneWidget);
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('onboardingSeen'), isTrue);
+    expect(preferences.getStringList('dismissedHints'), isNull);
+    expect(tester.takeException(), isNull);
   });
 
   group('desktop (>= 1024px)', () {

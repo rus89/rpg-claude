@@ -1,4 +1,4 @@
-// ABOUTME: O aplikaciji screen — static content with disclaimer and per-screen guide.
+// ABOUTME: O aplikaciji screen — app identity, source information, and actions.
 // ABOUTME: Explains data source and independence from government bodies.
 
 import 'package:flutter/foundation.dart';
@@ -13,6 +13,7 @@ import '../../layout/screen_scaffold.dart';
 import '../../providers/package_info_provider.dart';
 import '../../theme.dart';
 import '../../widgets/guidance.dart';
+import '../../widgets/action_card.dart';
 
 const _playStoreUrl =
     'https://play.google.com/store/apps/details?id=com.serbiaOpenData.rpg_claude';
@@ -202,7 +203,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             ] else
               ...infoCards.expand((card) => [card, const SizedBox(height: 12)]),
             const SizedBox(height: 24),
-            _ActionCard(
+            ActionCard(
               icon: Icons.apps,
               title: 'Sve aplikacije',
               subtitle: 'Serbia Open Data — sajt izdavača',
@@ -211,7 +212,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             ),
             const SizedBox(height: 12),
             if (showRate) ...[
-              _ActionCard(
+              ActionCard(
                 icon: Icons.star_rate,
                 title: 'Oceni aplikaciju',
                 subtitle: 'Otvori Google Play prodavnicu',
@@ -220,7 +221,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            _ActionCard(
+            ActionCard(
               icon: Icons.mail_outline,
               title: 'Pošalji povratnu informaciju',
               subtitle: _feedbackEmail,
@@ -228,49 +229,15 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
               onTap: () => _openFeedback(packageInfo),
             ),
             const SizedBox(height: 12),
-            _ActionCard(
+            ActionCard(
               icon: Icons.privacy_tip_outlined,
               title: 'Politika privatnosti',
               subtitle: 'Otvori u pregledaču',
               semanticsLabel: 'Otvori politiku privatnosti u pregledaču',
               onTap: () => _openLink(_privacyPolicyUrl),
             ),
-            const SizedBox(height: 24),
-            Text(
-              'Vodič kroz aplikaciju',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontSize: 18),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             const GuidanceActions(),
-            const SizedBox(height: 16),
-            const _TabGuide(
-              tabName: 'Pregled',
-              description:
-                  'Prikazuje ukupan broj registrovanih i aktivnih gazdinstava '
-                  'na nivou Srbije za najnoviji dostupni snimak podataka, kao i '
-                  'raspodelu po obliku organizacije.',
-            ),
-            const _TabGuide(
-              tabName: 'Opštine',
-              description:
-                  'Pretraži sve opštine i pogledaj detalje za svaku — '
-                  'aktivan broj gazdinstava po obliku organizacije i trend kroz vreme.',
-            ),
-            const _TabGuide(
-              tabName: 'Trendovi',
-              description:
-                  'Prati kako se broj aktivnih gazdinstava menjao od 2018. '
-                  'do danas. Filtriraj po opštini i obliku organizacije, ili '
-                  'poređaj više opština na istom grafikonu.',
-            ),
-            const _TabGuide(
-              tabName: 'Mapa',
-              description:
-                  'Geografski prikaz Srbije — opštine su obojene prema broju '
-                  'aktivnih gazdinstava. Dodirnite opštinu za kratki pregled.',
-            ),
           ],
         ),
       ),
@@ -337,78 +304,6 @@ class _InfoCard extends StatelessWidget {
   }
 }
 
-class _ActionCard extends StatelessWidget {
-  const _ActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.semanticsLabel,
-    required this.onTap,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final String semanticsLabel;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final disabled = onTap == null;
-    return Semantics(
-      container: true,
-      button: true,
-      enabled: !disabled,
-      label: semanticsLabel,
-      onTap: onTap,
-      child: DecoratedBox(
-        decoration: cardDecoration,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            excludeFromSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Opacity(
-                    opacity: disabled ? 0.5 : 1.0,
-                    child: Icon(icon, color: primary, size: 28),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Opacity(
-                    opacity: disabled ? 0.5 : 1.0,
-                    child: Icon(Icons.chevron_right, color: primary),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 const _dataSourceUrl =
     'https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/';
 
@@ -452,26 +347,5 @@ class _DataSourceLink extends StatelessWidget {
         context,
       ).showSnackBar(const SnackBar(content: Text(_linkErrorMessage)));
     }
-  }
-}
-
-class _TabGuide extends StatelessWidget {
-  const _TabGuide({required this.tabName, required this.description});
-  final String tabName;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(tabName, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(description),
-        ],
-      ),
-    );
   }
 }
