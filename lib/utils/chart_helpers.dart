@@ -20,14 +20,9 @@ double dateToX(DateTime date) => date.millisecondsSinceEpoch.toDouble();
 /// Formats a date for chart axis labels.
 String formatDateLabel(DateTime date) => DateFormat('MM/yy').format(date);
 
-/// Calculates tooltip font size based on available chart width and bar count.
-/// Scales down for narrower charts with more bars to prevent overlap.
-double tooltipFontSize({required double chartWidth, required int barCount}) {
-  final barWidth = barCount > 0 ? chartWidth / barCount : chartWidth;
-  if (barWidth >= 100) return 11.0;
-  if (barWidth >= 50) return 9.0;
-  return 7.0;
-}
+/// Keeps tooltip text readable at every chart width and bar count.
+double tooltipFontSize({required double chartWidth, required int barCount}) =>
+    12;
 
 /// Whether to show permanent tooltip labels above bars.
 /// Returns false when bars are too narrow for readable labels — in that case
@@ -37,5 +32,5 @@ bool showPermanentTooltips({
   required int barCount,
 }) {
   final barWidth = barCount > 0 ? chartWidth / barCount : chartWidth;
-  return barWidth >= 30;
+  return barWidth >= 60;
 }

@@ -150,7 +150,25 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color.alphaBlend(
+                      Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.12),
+                      Theme.of(context).colorScheme.surface,
+                    ),
+                    Theme.of(context).colorScheme.surface,
+                  ],
+                ),
+              ),
               child: Column(
                 children: [
                   Image.asset(

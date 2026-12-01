@@ -87,15 +87,15 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final foreground =
-        Theme.of(context).appBarTheme.foregroundColor ?? Colors.white;
+    final colors = Theme.of(context).colorScheme;
 
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        foregroundColor: isActive ? primary : foreground,
-        backgroundColor: isActive ? foreground : Colors.transparent,
+        foregroundColor: isActive ? colors.primary : colors.onSurfaceVariant,
+        backgroundColor: isActive
+            ? colors.primaryContainer
+            : Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),

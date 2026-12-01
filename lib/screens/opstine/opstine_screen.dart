@@ -44,7 +44,7 @@ class _OpstineScreenState extends ConsumerState<OpstineScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(

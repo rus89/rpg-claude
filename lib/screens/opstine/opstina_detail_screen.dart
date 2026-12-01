@@ -131,7 +131,7 @@ class OpstinaDetailScreen extends ConsumerWidget {
                                   const TextStyle(
                                     color: Colors.black87,
                                     fontWeight: FontWeight.w600,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                   ),
                                 ),
                               )
@@ -154,7 +154,7 @@ class OpstinaDetailScreen extends ConsumerWidget {
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
                                 formatDateLabel(snapshots[idx].date),
-                                style: const TextStyle(fontSize: 9),
+                                style: const TextStyle(fontSize: 12),
                               ),
                             );
                           },
@@ -166,7 +166,7 @@ class OpstinaDetailScreen extends ConsumerWidget {
                           reservedSize: 50,
                           getTitlesWidget: (value, _) => Text(
                             abbreviateCount(value),
-                            style: const TextStyle(fontSize: 9),
+                            style: const TextStyle(fontSize: 12),
                           ),
                         ),
                       ),
@@ -348,7 +348,7 @@ class _FarmSizeDetail extends ConsumerWidget {
                                 }
                                 return Text(
                                   brackets[idx].$1,
-                                  style: const TextStyle(fontSize: 10),
+                                  style: const TextStyle(fontSize: 12),
                                 );
                               },
                             ),
@@ -359,7 +359,7 @@ class _FarmSizeDetail extends ConsumerWidget {
                               reservedSize: 40,
                               getTitlesWidget: (value, _) => Text(
                                 abbreviateCount(value),
-                                style: const TextStyle(fontSize: 9),
+                                style: const TextStyle(fontSize: 12),
                               ),
                             ),
                           ),
@@ -504,7 +504,7 @@ class _AgeDetail extends ConsumerWidget {
                                 }
                                 return Text(
                                   sorted[idx].key.displayName,
-                                  style: const TextStyle(fontSize: 10),
+                                  style: const TextStyle(fontSize: 12),
                                 );
                               },
                             ),
@@ -515,7 +515,7 @@ class _AgeDetail extends ConsumerWidget {
                               reservedSize: 40,
                               getTitlesWidget: (value, _) => Text(
                                 abbreviateCount(value),
-                                style: const TextStyle(fontSize: 9),
+                                style: const TextStyle(fontSize: 12),
                               ),
                             ),
                           ),

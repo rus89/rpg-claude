@@ -360,7 +360,7 @@ class _TrendoviScreenState extends ConsumerState<TrendoviScreen> {
                           const TextStyle(
                             color: Colors.black87,
                             fontWeight: FontWeight.w600,
-                            fontSize: 11,
+                            fontSize: 12,
                           ),
                         ),
                       )
@@ -383,7 +383,7 @@ class _TrendoviScreenState extends ConsumerState<TrendoviScreen> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         formatDateLabel(dates[idx]),
-                        style: const TextStyle(fontSize: 9),
+                        style: const TextStyle(fontSize: 12),
                       ),
                     );
                   },
@@ -395,7 +395,7 @@ class _TrendoviScreenState extends ConsumerState<TrendoviScreen> {
                   reservedSize: 50,
                   getTitlesWidget: (value, _) => Text(
                     abbreviateCount(value),
-                    style: const TextStyle(fontSize: 9),
+                    style: const TextStyle(fontSize: 12),
                   ),
                 ),
               ),
