@@ -175,7 +175,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
                   if (packageInfo != null) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Verzija: v${packageInfo.version}+${packageInfo.buildNumber}',
+                      'Verzija ${packageInfo.version}+${packageInfo.buildNumber}',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,

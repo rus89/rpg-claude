@@ -50,7 +50,7 @@ void main() {
         find.text('GeoAgro Srbija'),
         find.text('Serbia Open Data'),
         find.text('Poljoprivredna gazdinstva u Srbiji'),
-        find.text('Verzija: v1.0.1+4'),
+        find.text('Verzija 1.0.1+4'),
       ];
       for (var i = 0; i < identity.length; i++) {
         expect(tester.getCenter(identity[i]).dx, closeTo(width / 2, 0.1));
@@ -147,7 +147,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Serbia Open Data'), findsOneWidget);
-    expect(find.text('Verzija: v1.0.1+4'), findsOneWidget);
+    expect(find.text('Verzija 1.0.1+4'), findsOneWidget);
     expect(find.textContaining('starosnoj strukturi'), findsWidgets);
     expect(find.textContaining('veličini gazdinstava'), findsWidgets);
   });
