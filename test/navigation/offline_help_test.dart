@@ -49,8 +49,8 @@ void main() {
     expect(find.text('Serbia Open Data'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Politika privatnosti'), 150);
     expect(find.text('Politika privatnosti'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Vodič kroz aplikaciju'), 150);
-    expect(find.text('Vodič kroz aplikaciju'), findsOneWidget);
+    expect(find.text('Vodič kroz aplikaciju'), findsNothing);
+    expect(find.text('Kratak vodič kroz aplikaciju'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Ponovi uvod'), 150);
     await tester.tap(find.text('Ponovi uvod'));
     await tester.pumpAndSettle();
