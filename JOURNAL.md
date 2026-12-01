@@ -165,3 +165,7 @@ GeoAgro's About header follows Udahni's centered identity: its existing 80-pixel
 ## 2026-12-01: About replay action
 
 About ends with the introduction replay action, directly after privacy. The introduction contains the tab walkthrough, so About does not repeat static tab descriptions. Publisher, rating, feedback, privacy, and replay share one action card to keep their styling and accessibility consistent.
+
+## 2026-12-01: App-family introduction layout
+
+GeoAgro follows Udahni's full-screen introduction layout: centered 80-pixel icons, bold headings, animated progress dots, and the Preskoči / Dalje / Počni footer. It keeps its olive and cream theme and introduces its own four data tabs. Date differences and missing values are explained on the relevant cards. Swiping supports backward navigation; card content scrolls for larger text. About replay finishes at the overview, with normal data-loading redirects still applied.

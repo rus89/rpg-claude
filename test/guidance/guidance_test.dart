@@ -1,5 +1,5 @@
 // ABOUTME: Verifies the farm-data introduction and persistent contextual guidance.
-// ABOUTME: Exercises completion, skip, replay, dismissal, and resetting hints.
+// ABOUTME: Checks intro layout, completion, skip, replay, dismissal, and resetting hints.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,9 +26,49 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('introduction uses centered cards and a bottom dot footer', (
+    tester,
+  ) async {
+    await launch(tester, const GuidanceGate(child: Text('App content')));
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.text('Dobrodošli'), findsOneWidget);
+    expect(
+      find.text('Istraži poljoprivredna gazdinstva u Srbiji'),
+      findsOneWidget,
+    );
+    expect(find.text('Nazad'), findsNothing);
+    expect(find.text('1 od 5'), findsNothing);
+    expect(find.bySemanticsLabel('Korak 1 od 5'), findsOneWidget);
+    final title = tester.widget<Text>(find.text('Dobrodošli'));
+    expect(title.style?.fontWeight, FontWeight.bold);
+    expect(title.style?.fontSize, 28);
+    expect(tester.widget<Icon>(find.byIcon(Icons.agriculture)).size, 80);
+    final skip = tester.getRect(find.widgetWithText(TextButton, 'Preskoči'));
+    final next = tester.getRect(find.widgetWithText(FilledButton, 'Dalje'));
+    final dots = tester.getRect(find.bySemanticsLabel('Korak 1 od 5'));
+    expect(skip.left, 24);
+    expect(next.right, 776);
+    expect(skip.center.dy, next.center.dy);
+    expect(dots.center.dx, closeTo(400, 1));
+    expect(skip.right, lessThan(dots.left));
+    expect(dots.right, lessThan(next.left));
+    final indicators = tester.widgetList<AnimatedContainer>(
+      find.descendant(
+        of: find.bySemanticsLabel('Korak 1 od 5'),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    expect(indicators.length, 5);
+    expect(indicators.first.constraints?.maxWidth, 16);
+    expect(
+      indicators.skip(1).map((dot) => dot.constraints?.maxWidth),
+      everyElement(8),
+    );
+  });
+
   testWidgets('skip persists and a later launch opens the app', (tester) async {
     await launch(tester, const GuidanceGate(child: Text('App content')));
-    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    expect(find.text('Dobrodošli'), findsOneWidget);
     await tester.tap(find.text('Preskoči'));
     await tester.pumpAndSettle();
     expect(prefs.onboardingSeen, isTrue);
@@ -36,24 +76,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await launch(tester, const GuidanceGate(child: Text('App content')));
     expect(find.text('App content'), findsOneWidget);
-    expect(find.text('Upoznaj GeoAgro Srbiju'), findsNothing);
+    expect(find.text('Dobrodošli'), findsNothing);
   });
 
   testWidgets('finish after all pages persists completion', (tester) async {
     await launch(tester, const GuidanceGate(child: Text('App content')));
-    for (var i = 0; i < 4; i++) {
+    for (final title in ['Pregled', 'Opštine', 'Trendovi', 'Mapa']) {
       await tester.tap(find.text('Dalje'));
       await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
     }
-    expect(find.text('Podaci imaju datum'), findsOneWidget);
-    await tester.tap(find.text('Počni istraživanje'));
+    expect(find.bySemanticsLabel('Korak 5 od 5'), findsOneWidget);
+    await tester.tap(find.text('Počni'));
     await tester.pumpAndSettle();
     expect(prefs.onboardingSeen, isTrue);
     expect(find.text('App content'), findsOneWidget);
   });
 
+  testWidgets('a failed completion can be retried', (tester) async {
+    var attempts = 0;
+    await launch(
+      tester,
+      Introduction(
+        onComplete: () async {
+          attempts++;
+          if (attempts == 1) throw StateError('Preferences unavailable');
+        },
+      ),
+    );
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Nije moguće sačuvati uvod. Pokušaj ponovo.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Preskoči'));
+    await tester.pumpAndSettle();
+    expect(attempts, 2);
+    expect(
+      find.text('Nije moguće sačuvati uvod. Pokušaj ponovo.'),
+      findsNothing,
+    );
+  });
+
   testWidgets(
-    'swipe and back navigation work on a small display with large text',
+    'swiping both directions works on a small display with large text',
     (tester) async {
       tester.view.physicalSize = const Size(320, 568);
       tester.view.devicePixelRatio = 1;
@@ -76,10 +144,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.drag(find.byType(PageView), const Offset(-300, 0));
       await tester.pumpAndSettle();
-      expect(find.text('2 od 5'), findsOneWidget);
-      await tester.tap(find.text('Nazad'));
+      expect(find.bySemanticsLabel('Korak 2 od 5'), findsOneWidget);
+      await tester.drag(find.byType(PageView), const Offset(300, 0));
       await tester.pumpAndSettle();
-      expect(find.text('1 od 5'), findsOneWidget);
+      expect(find.bySemanticsLabel('Korak 1 od 5'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -195,7 +263,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ponovi uvod'));
     await tester.pumpAndSettle();
-    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    expect(find.text('Dobrodošli'), findsOneWidget);
     await tester.tap(find.text('Preskoči'));
     await tester.pumpAndSettle();
     expect(find.text('Map'), findsOneWidget);

@@ -185,7 +185,7 @@ void main() {
     });
   }
 
-  testWidgets('replay card edge opens the introduction and returns to About', (
+  testWidgets('replay card edge opens the introduction and resets hints', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -207,8 +207,8 @@ void main() {
     await tester.tapAt(tester.getTopRight(replay) + const Offset(-4, 4));
     await tester.pumpAndSettle();
     expect(find.byType(Introduction), findsOneWidget);
-    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
-    expect(find.text('1 od 5'), findsOneWidget);
+    expect(find.text('Dobrodošli'), findsOneWidget);
+    expect(find.bySemanticsLabel('Korak 1 od 5'), findsOneWidget);
     await tester.tap(find.text('Preskoči'));
     await tester.pumpAndSettle();
     expect(find.byType(Introduction), findsNothing);

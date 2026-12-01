@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../providers/preferences_provider.dart';
 import 'action_card.dart';
@@ -62,28 +63,32 @@ class _IntroductionState extends State<Introduction> {
   static const _pages = [
     (
       Icons.agriculture,
-      'Upoznaj GeoAgro Srbiju',
-      'Istraži registrovana poljoprivredna gazdinstva u Srbiji. Pregled donosi broj gazdinstava, veličinu poseda i starosnu strukturu nosilaca.',
+      'Dobrodošli',
+      'Istraži poljoprivredna gazdinstva u Srbiji',
     ),
     (
-      Icons.location_city,
-      'Pronađi svoju opštinu',
-      'U Opštinama pretraži naziv i otvori detalje. Pogledaj najnoviju raspodelu aktivnih gazdinstava po obliku organizacije i njihov broj kroz vreme.',
+      Icons.home_outlined,
+      'Pregled',
+      'Pogledaj broj gazdinstava, veličinu poseda i starost nosilaca. '
+          'Proveri datum uz svaki skup podataka — snimci mogu biti iz različitih perioda.',
+    ),
+    (
+      Icons.location_city_outlined,
+      'Opštine',
+      'Pretraži naziv opštine i otvori detalje. Uporedi aktivna gazdinstva '
+          'po obliku organizacije i prati njihov broj kroz vreme.',
     ),
     (
       Icons.show_chart,
-      'Prati promene kroz vreme',
-      'U Trendovima izaberi skup podataka, opštinu i kategorije. Grafikoni prikazuju dostupne snimke registra, a ne promene svakog dana.',
+      'Trendovi',
+      'Izaberi skup podataka, opštinu i kategorije. Grafikoni prikazuju '
+          'dostupne snimke registra, a ne promene svakog dana.',
     ),
     (
       Icons.map_outlined,
-      'Istraži kartu Srbije',
-      'Na Mapi uporedi broj aktivnih gazdinstava, prosečnu veličinu poseda, prosečnu starost ili udeo nosilaca mlađih od 40 godina. Dodirni opštinu za detalje.',
-    ),
-    (
-      Icons.info_outline,
-      'Podaci imaju datum',
-      'Proveri datum uz svaki skup podataka: snimci mogu biti iz različitih perioda. Nula može značiti da podatak nedostaje. GeoAgro koristi javne podatke data.gov.rs i nije državna usluga. U O aplikaciji možeš ponoviti uvod i vratiti savete.',
+      'Mapa',
+      'Uporedi gazdinstva, posede ili starost nosilaca na karti Srbije. '
+          'Dodirni opštinu za detalje. Nula može značiti da podatak nedostaje.',
     ),
   ];
 
@@ -107,109 +112,119 @@ class _IntroductionState extends State<Introduction> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Kratki vodič')),
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              children: [
-                Expanded(
-                  child: PageView(
-                    controller: _controller,
-                    onPageChanged: (page) => setState(() => _page = page),
-                    children: [
-                      for (final page in _pages)
-                        Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  page.$1,
-                                  size: 80,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                const SizedBox(height: 24),
-                                Text(
-                                  page.$2,
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.headlineSmall,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  page.$3,
-                                  textAlign: TextAlign.center,
-                                  style: Theme.of(context).textTheme.bodyLarge,
-                                ),
-                              ],
+        child: Column(
+          children: [
+            Expanded(
+              child: PageView(
+                controller: _controller,
+                onPageChanged: (page) => setState(() => _page = page),
+                children: [
+                  for (final page in _pages)
+                    Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 24,
+                        ),
+                        child: Column(
+                          children: [
+                            Icon(
+                              page.$1,
+                              size: 80,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
-                          ),
+                            const SizedBox(height: 32),
+                            Text(
+                              page.$2,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              page.$3,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      Semantics(
-                        liveRegion: true,
-                        child: Text('${_page + 1} od ${_pages.length}'),
                       ),
-                      if (_error != null)
-                        Text(
-                          _error!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 16,
-                        children: [
-                          TextButton(
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_error != null)
+                    Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton(
                             onPressed: _saving ? null : _finish,
                             child: const Text('Preskoči'),
                           ),
-                          if (_page > 0)
-                            TextButton(
-                              onPressed: _saving
-                                  ? null
-                                  : () => _controller.previousPage(
-                                      duration: const Duration(
-                                        milliseconds: 250,
-                                      ),
-                                      curve: Curves.easeInOut,
-                                    ),
-                              child: const Text('Nazad'),
-                            ),
-                          FilledButton(
+                        ),
+                      ),
+                      Semantics(
+                        label: 'Korak ${_page + 1} od ${_pages.length}',
+                        liveRegion: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: List.generate(_pages.length, (index) {
+                            final active = index == _page;
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              width: active ? 16 : 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: active
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.outlineVariant,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton(
                             onPressed: _saving
                                 ? null
                                 : _page == _pages.length - 1
                                 ? _finish
                                 : () => _controller.nextPage(
-                                    duration: const Duration(milliseconds: 250),
+                                    duration: const Duration(milliseconds: 300),
                                     curve: Curves.easeInOut,
                                   ),
                             child: Text(
-                              _page == _pages.length - 1
-                                  ? 'Počni istraživanje'
-                                  : 'Dalje',
+                              _page == _pages.length - 1 ? 'Počni' : 'Dalje',
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -348,6 +363,7 @@ class GuidanceActions extends ConsumerWidget {
                   child: Introduction(
                     onComplete: () async {
                       Navigator.of(dialogContext).pop();
+                      GoRouter.maybeOf(context)?.go('/pregled');
                     },
                   ),
                 ),

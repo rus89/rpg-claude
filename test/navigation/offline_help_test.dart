@@ -36,7 +36,7 @@ void main() {
       UncontrolledProviderScope(container: container, child: const App()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    expect(find.text('Dobrodošli'), findsOneWidget);
     await tester.tap(find.text('Preskoči'));
     await tester.pumpAndSettle();
     expect(find.text(FetchError.noInternet.message), findsOneWidget);
@@ -54,12 +54,12 @@ void main() {
     await tester.scrollUntilVisible(find.text('Ponovi uvod'), 150);
     await tester.tap(find.text('Ponovi uvod'));
     await tester.pumpAndSettle();
-    expect(find.text('Upoznaj GeoAgro Srbiju'), findsOneWidget);
+    expect(find.text('Dobrodošli'), findsOneWidget);
     await tester.tap(find.text('Preskoči'));
     await tester.pumpAndSettle();
     expect(
       container.read(routerProvider).routeInformationProvider.value.uri.path,
-      '/o-aplikaciji',
+      '/ucitavanje',
     );
     container.read(routerProvider).go('/pregled');
     await tester.pumpAndSettle();
