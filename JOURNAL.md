@@ -249,3 +249,7 @@ The companion website repository provides shared draft and live-store checks.
 The app production lane skips listing metadata and screenshots, so bundle
 publication cannot establish that approved listing copy is publicly visible.
 Download outcomes need a dated Console baseline and a later seasonal comparison.
+
+## 2026-12-01 — Shared agent tools
+
+The Git task checker and both shared skills travel with the app so a standalone checkout can use them. Each skill has one source under `.agents/skills/` and a local Claude discovery link.
