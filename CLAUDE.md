@@ -193,3 +193,11 @@ NEVER write the following to memory or the journal as status — they rot and li
 Memory and the journal are for **durable facts**: architectural decisions, the *why* behind a choice, user preferences, reasoning that outlives a branch, lessons learned from incidents.
 
 Before writing a memory, ask: "will this claim still be true in 3 weeks without anyone updating it?" If no, don't write it — re-derive from the authoritative source (git, filesystem, test runner) at session start.
+
+## ASO tasks
+
+Version the approved Serbian title and short description in `aso/sr.json`.
+Follow the shared `aso check` and `aso verify-live` completion gates in
+[the store listing workflow](docs/play_store.md#store-listing-play-console).
+Record a dated Play Console baseline before publishing and evaluate download
+outcomes after the agreed observation period.

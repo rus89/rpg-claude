@@ -241,3 +241,11 @@ Milan chose Udahni as the app-family style reference while retaining GeoAgro's o
 The seven organization names do not fit side by side on a phone, and splitting them at the first space hides their meaning. Compact overview layouts pair each full category with its count and a proportional bar. Wide layouts wrap complete captions and reserve their measured scaled-text height. Municipality details already pair full category names and counts in a list.
 
 Farm-size legend entries wrap within the available width. Summary cards stack when the phone width and system font size would split a heading mid-word. The normal phone layout keeps the three totals side by side.
+
+## 2026-12-01 — ASO completion checks
+
+Serbian title and short-description expectations are versioned in `aso/sr.json`.
+The companion website repository provides shared draft and live-store checks.
+The app production lane skips listing metadata and screenshots, so bundle
+publication cannot establish that approved listing copy is publicly visible.
+Download outcomes need a dated Console baseline and a later seasonal comparison.
