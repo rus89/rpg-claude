@@ -149,16 +149,42 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Serbia Open Data',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 4),
-            const Text('Nezavisni izdavač aplikacije GeoAgro Srbija'),
-            if (packageInfo != null)
-              Text(
-                'Verzija: v${packageInfo.version}+${packageInfo.buildNumber}',
+            Center(
+              child: Column(
+                children: [
+                  Image.asset(
+                    'assets/icon/app_icon.png',
+                    width: 80,
+                    height: 80,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'GeoAgro Srbija',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text('Serbia Open Data', textAlign: TextAlign.center),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Poljoprivredna gazdinstva u Srbiji',
+                    textAlign: TextAlign.center,
+                  ),
+                  if (packageInfo != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'Verzija ${packageInfo.version}+${packageInfo.buildNumber}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            ),
             const SizedBox(height: 16),
             if (desktop) ...[
               IntrinsicHeight(
