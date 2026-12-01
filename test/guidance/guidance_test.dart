@@ -84,6 +84,60 @@ void main() {
     },
   );
 
+  for (final screen in GuidanceScreen.values) {
+    testWidgets('${screen.id} hint keeps a short screen usable at large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 286);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [preferencesProvider.overrideWith((ref) async => prefs)],
+          child: MaterialApp(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: const TextScaler.linear(2)),
+              child: child!,
+            ),
+            home: Scaffold(
+              appBar: AppBar(actions: [GuidanceHelpButton(screen: screen)]),
+              body: ScreenGuidance(
+                screen: screen,
+                child: const SizedBox.expand(key: ValueKey('screen-content')),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('screen-content'))).height,
+        greaterThanOrEqualTo(115),
+      );
+      await tester.tap(find.byTooltip('Pomoć za ekran'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Zatvori'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Sakrij savet'));
+      await tester.pumpAndSettle();
+      expect(prefs.isHintDismissed(screen.id), isTrue);
+      expect(
+        tester.getSize(find.byKey(const ValueKey('screen-content'))).height,
+        230,
+      );
+      await tester.tap(find.byTooltip('Pomoć za ekran'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('dismissing a tip keeps entered screen values', (tester) async {
     await launch(
       tester,

@@ -227,6 +227,14 @@ enum GuidanceScreen {
 }
 
 const _hints = {
+  GuidanceScreen.overview: 'Proveri datum uz svaki skup podataka.',
+  GuidanceScreen.municipalities: 'Pretraži opštinu i otvori detalje.',
+  GuidanceScreen.trends: 'Izaberi podatke, opštinu i kategorije.',
+  GuidanceScreen.municipality: 'Pogledaj raspodelu i promene kroz vreme.',
+  GuidanceScreen.map: 'Dodirni opštinu za detalje.',
+};
+
+const _screenHelp = {
   GuidanceScreen.overview:
       'Svaki skup podataka ima svoj datum snimka. Aktivna gazdinstva su deo ukupno registrovanih; promena se poredi sa prethodnim dostupnim snimkom.',
   GuidanceScreen.municipalities:
@@ -249,37 +257,44 @@ class ScreenGuidance extends ConsumerWidget {
     ref.watch(_guidanceRevision);
     final prefs = ref.watch(preferencesProvider).asData?.value;
     final hint = _hints[screen]!;
-    return Column(
-      children: [
-        if (prefs != null && !prefs.isHintDismissed(screen.id))
-          Material(
-            color: Theme.of(context).colorScheme.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(hint),
-                    ),
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          if (prefs != null && !prefs.isHintDismissed(screen.id))
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight * 0.4,
+              ),
+              child: Material(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(hint),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Sakrij savet',
+                        icon: const Icon(Icons.close),
+                        onPressed: () async {
+                          await prefs.dismissHint(screen.id);
+                          if (!context.mounted) return;
+                          ref.read(_guidanceRevision.notifier).refresh();
+                        },
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: 'Sakrij savet',
-                    icon: const Icon(Icons.close),
-                    onPressed: () async {
-                      await prefs.dismissHint(screen.id);
-                      if (!context.mounted) return;
-                      ref.read(_guidanceRevision.notifier).refresh();
-                    },
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
-        Expanded(child: child),
-      ],
+          Expanded(child: child),
+        ],
+      ),
     );
   }
 }
@@ -295,8 +310,9 @@ class GuidanceHelpButton extends StatelessWidget {
     onPressed: () => showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Pomoć za ekran'),
-        content: SingleChildScrollView(child: Text(_hints[screen]!)),
+        content: Text(_screenHelp[screen]!),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
