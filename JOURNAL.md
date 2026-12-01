@@ -1,5 +1,9 @@
 # Project Journal
 
+## 2026-12-01: App-family icon assets
+
+GeoAgro's maintained icon is `assets/icon/app_icon.svg`. `scripts/generate-icons.py` renders the full-bleed About/platform master and adaptive layers before running the configured launcher generator. The adaptive 108 dp layer maps the artwork into the central 72 dp viewport; generator inset stays zero to avoid shrinking it twice. The themed layer uses the same opaque silhouette with transparent space around it. The script preserves Xcode project settings because flutter_launcher_icons 0.14.4 rewrites every ASSETCATALOG setting, including a boolean Swift-symbol setting, when selecting the icon catalog.
+
 ## 2026-11-30: Fastlane for Android releases
 
 The Production lane reuses the Keychain-backed signing script. The status lane reads the Play release lifecycle without opening an edit. Fastlane authenticates with short-lived credentials for the shared publisher using app-level permissions. The command setup is in docs/play_store.md.
