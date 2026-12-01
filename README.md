@@ -2,7 +2,7 @@
 
 Explore registered agricultural holdings across Serbian municipalities. GeoAgro is a Serbian-language app for people comparing local farm numbers, farm sizes and the age structure of farm operators.
 
-[Get GeoAgro on Google Play](https://play.google.com/store/apps/details?id=com.serbiaOpenData.rpg_claude)
+[Get GeoAgro on Google Play](https://play.google.com/store/apps/details?id=com.serbiaOpenData.rpg_claude) · [App family page](https://rus89.github.io/serbia-open-data-website/#geoagro)
 
 **How has the number of active farms in my municipality changed?** Find the municipality in **Opštine**, open its details and compare the available dated snapshots.
 
@@ -13,7 +13,7 @@ Explore registered agricultural holdings across Serbian municipalities. GeoAgro 
 - **Trendovi** compares snapshots with dataset, municipality and category filters.
 - **Mapa** colors municipalities by active farm count, average farm size, estimated average operator age or the share of operators under 40.
 
-The introduction explains the tabs. Each data screen has help, and **O aplikaciji** provides source links, feedback and introduction replay, including when data cannot load.
+Each data screen has help. **O aplikaciji** provides source links, feedback and introduction replay, including when data cannot load. Report bugs or suggest improvements through [GitHub Issues](https://github.com/rus89/rpg-claude/issues).
 
 ## Sources and limits
 
@@ -25,7 +25,7 @@ The Administration for Agrarian Payments publishes the three datasets on Serbia�
 | [Farm size](https://data.gov.rs/sr/datasets/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/) | Holding counts and land area by size bracket |
 | [Operator age](https://data.gov.rs/sr/datasets/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/) | Active farm operator counts by age bracket |
 
-This checkout configures snapshots from 2018 through **8 June 2026**. These are periodic registry reports, not live farm activity. The app downloads the configured CSV files at runtime and keeps parsed data for the session. An internet connection is needed to load the data and map tiles. Municipality boundaries are bundled GeoJSON from GADM, with OpenStreetMap base tiles.
+Registry snapshots go back to 2018. Each records a point in time. See the configured snapshot lists for the [registry](lib/data/data_source.dart), [farm sizes](lib/data/farm_size_source.dart) and [operator ages](lib/data/age_source.dart). The app downloads the configured CSV files at runtime and keeps parsed data for the session. An internet connection is needed to load the data and map tiles. Municipality boundaries are bundled GeoJSON from GADM, with OpenStreetMap base tiles.
 
 Check the date shown for each dataset. Failed downloads are skipped, so the newest available snapshot can differ between datasets or sessions. Municipality names need normalization across CSVs and boundaries. A zero on the map can mean missing data. Average operator age is estimated from age brackets.
 
@@ -63,6 +63,6 @@ Riverpod providers fetch and parse the three CSV datasets in parallel. GoRouter 
 | [lib/navigation](lib/navigation) | GoRouter configuration and bottom navigation |
 | [lib/layout](lib/layout) | Responsive layout |
 
-Built with Flutter, Riverpod, GoRouter, fl_chart, flutter_map and Material 3. See [pubspec.yaml](pubspec.yaml) for dependencies and [app family conventions](https://github.com/rus89/serbia-open-data-website#keeping-the-apps-in-sync) for shared publisher and help behavior.
+See [pubspec.yaml](pubspec.yaml) for dependencies and [app family conventions](https://github.com/rus89/serbia-open-data-website#keeping-the-apps-in-sync) for shared publisher and help behavior.
 
 [MIT license](LICENSE).
