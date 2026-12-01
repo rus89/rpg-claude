@@ -157,3 +157,7 @@ Flutter checks use the locally verified 3.41.3 SDK and existing committed genera
 GeoAgro's introduction is independent of dataset loading, so an unavailable data source cannot hide onboarding or About replay. Completion and skip share the existing onboarding preference. Contextual hints use stable screen identifiers, including one shared identifier for all municipality detail pages, and screen help remains available after dismissal. Replaying the introduction restores dismissed hints. The screenshot integration seeds real preferences before normal startup so marketing captures remain focused on data screens.
 
 Inline guidance uses short actions and occupies at most 40% of the available screen height, with scrolling for enlarged text. Detailed explanations remain in screen help; its title and body scroll together so help and dismissal controls stay usable on short landscape displays.
+
+## 2026-12-01: About identity
+
+GeoAgro's About header follows Udahni's centered identity: its existing 80-pixel app icon, app name, Serbia Open Data publisher, app-specific description, and package version including build number. Information cards remain ahead of actions and the guide. The launcher icon is also a bundled Flutter asset so the same identity appears inside the app.

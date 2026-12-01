@@ -14,6 +14,65 @@ import 'package:rpg_claude/providers/package_info_provider.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 void main() {
+  for (final width in [390.0, 1200.0]) {
+    testWidgets('centers app identity above information at width $width', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      PackageInfo.setMockInitialValues(
+        appName: 'GeoAgro Srbija',
+        packageName: 'com.serbiaOpenData.rpg_claude',
+        version: '1.0.1',
+        buildNumber: '4',
+        buildSignature: '',
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: appTheme,
+            home: const Scaffold(body: OAplikacijiScreen()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final logo = find.byType(Image);
+      expect(logo, findsOneWidget);
+      final image = tester.widget<Image>(logo);
+      expect((image.image as AssetImage).assetName, 'assets/icon/app_icon.png');
+      expect(tester.getSize(logo), const Size(80, 80));
+      final identity = [
+        logo,
+        find.text('GeoAgro Srbija'),
+        find.text('Serbia Open Data'),
+        find.text('Poljoprivredna gazdinstva u Srbiji'),
+        find.text('Verzija: v1.0.1+4'),
+      ];
+      for (var i = 0; i < identity.length; i++) {
+        expect(tester.getCenter(identity[i]).dx, closeTo(width / 2, 0.1));
+        if (i > 0) {
+          expect(
+            tester.getTopLeft(identity[i]).dy,
+            greaterThan(tester.getBottomRight(identity[i - 1]).dy),
+          );
+        }
+      }
+      expect(
+        tester.widget<Text>(identity[1]).style?.fontWeight,
+        FontWeight.bold,
+      );
+      expect(
+        tester.getBottomRight(identity.last).dy,
+        lessThan(tester.getTopLeft(find.byIcon(Icons.info_outline)).dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('shows disclaimer text', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: OAplikacijiScreen())),
