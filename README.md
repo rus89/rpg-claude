@@ -1,138 +1,68 @@
 # GeoAgro Srbija
 
-> Interactive Flutter app visualizing registered agricultural farm data across Serbian municipalities, powered by open government data from [data.gov.rs](https://data.gov.rs).
+Explore registered agricultural holdings across Serbian municipalities. GeoAgro is a Serbian-language app for people comparing local farm numbers, farm sizes and the age structure of farm operators.
 
-![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart_3.11+-0175C2?logo=dart&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Tests](https://img.shields.io/badge/tests-205_passing-brightgreen)
+[Get GeoAgro on Google Play](https://play.google.com/store/apps/details?id=com.serbiaOpenData.rpg_claude)
 
----
+**How has the number of active farms in my municipality changed?** Find the municipality in **Opštine**, open its details and compare the available dated snapshots.
 
-Explore farm statistics across 170+ municipalities with interactive charts, trends, and a choropleth map.
+## Explore the data
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/pregled.jpg" width="250" /><br /><b>Pregled (Overview)</b></td>
-    <td align="center"><img src="docs/screenshots/opstine.jpg" width="250" /><br /><b>Opštine (Municipalities)</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/trendovi.jpg" width="250" /><br /><b>Trendovi (Trends)</b></td>
-    <td align="center"><img src="docs/screenshots/mapa.jpg" width="250" /><br /><b>Mapa (Map)</b></td>
-  </tr>
-</table>
+- **Pregled** shows national totals, municipality rankings, farm sizes and operator age groups.
+- **Opštine** lets you search municipalities and inspect their breakdowns and trends.
+- **Trendovi** compares snapshots with dataset, municipality and category filters.
+- **Mapa** colors municipalities by active farm count, average farm size, estimated average operator age or the share of operators under 40.
 
----
+The introduction explains the tabs. Each data screen has help, and **O aplikaciji** provides source links, feedback and introduction replay, including when data cannot load.
 
-## Features
+## Sources and limits
 
-### Three Datasets
+The Administration for Agrarian Payments publishes the three datasets on Serbia’s open data portal.
 
-- **Farm Registry (RPG)** — Active and registered farms by municipality and organizational form (13 snapshots, 2018–2026)
-- **Farm Size Distribution** — Farms categorized by land area (≤5 ha, 5–20 ha, 20–100 ha, >100 ha) with counts and total hectares (10 snapshots)
-- **Age Structure** — Farm operator counts by 10-year age brackets (12 snapshots)
-
-### Five Screens
-
-- **Pregled** — National dashboard with summary cards, organizational form bar chart, top/bottom municipality rankings, farm size distribution, and age structure overview
-- **Opštine** — Searchable municipality list with detail view showing trend lines, org form breakdown, size and age distributions
-- **Trendovi** — Multi-dataset trend explorer with dataset selector, municipality filter, and category chips
-- **Mapa** — Choropleth map with 4 selectable metrics (farm count, average size, average age, % young operators), zoom controls, and tap-to-inspect overlay
-- **O aplikaciji** — Data source attribution and screen-by-screen guide
-
-### Technical Highlights
-
-- Resilient parallel CSV loading — individual source failures don't break the app
-- Header-based CSV parsing handles government data quirks (encoding, diacritics, format inconsistencies)
-- Responsive layout adapting to mobile and tablet
-- 205 widget and unit tests
-
----
-
-## Tech Stack
-
-| Category | Technology |
+| Dataset | What it contains |
 |---|---|
-| Framework | Flutter / Dart 3.11+ |
-| State Management | Riverpod (code-generated) |
-| Navigation | GoRouter |
-| Charts | fl_chart |
-| Maps | flutter_map + OpenStreetMap tiles |
-| Data | CSV from data.gov.rs, GeoJSON (GADM L2) |
-| Design | Material Design 3 |
+| [Farm registry](https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/) | Registered and active holdings by municipality and organizational form |
+| [Farm size](https://data.gov.rs/sr/datasets/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/) | Holding counts and land area by size bracket |
+| [Operator age](https://data.gov.rs/sr/datasets/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/) | Active farm operator counts by age bracket |
 
----
+This checkout configures snapshots from 2018 through **8 June 2026**. These are periodic registry reports, not live farm activity. The app downloads the configured CSV files at runtime and keeps parsed data for the session. An internet connection is needed to load the data and map tiles. Municipality boundaries are bundled GeoJSON from GADM, with OpenStreetMap base tiles.
 
-## Data Sources
+Check the date shown for each dataset. Failed downloads are skipped, so the newest available snapshot can differ between datasets or sessions. Municipality names need normalization across CSVs and boundaries. A zero on the map can mean missing data. Average operator age is estimated from age brackets.
 
-All data is fetched at runtime from [data.gov.rs](https://data.gov.rs) — the app bundles no CSV data, only GeoJSON municipality boundaries.
+GeoAgro is an independent project and is not affiliated with or endorsed by a Serbian government body. The Play release may differ from this checkout.
 
-**Source:** [Uprava za agrarna plaćanja](https://data.gov.rs) (Administration for Agrarian Payments), Republic of Serbia
+## Run locally
 
-| Dataset | Contents | Snapshots |
-|---|---|---|
-| Farm Registry (RPG) | Active/registered farms by municipality × org form | 13 (2018–2026) |
-| Farm Size Distribution | Farm counts and area by size bracket | 10 (2018–2026) |
-| Age Structure | Operator counts by 10-year age bracket | 12 (2018–2026) |
+Use Flutter **3.41.3**, the version pinned in [CI](.github/workflows/flutter.yml), with Dart 3.11. No API keys or environment files are required.
 
-> **Disclaimer:** This is an independent project. It is not affiliated with or endorsed by any Serbian government body.
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Flutter SDK (Dart SDK ≥ 3.11.0)
-- Android: SDK with default Flutter minSdkVersion (currently 21)
-- iOS: Xcode with deployment target 13.0+
-
-### Setup
-
-```bash
+```sh
 git clone https://github.com/rus89/rpg-claude.git
 cd rpg-claude
 flutter pub get
-dart run build_runner build
 flutter run
 ```
 
-No environment variables, API keys, or `.env` files needed — the app fetches public data directly.
+Choose a configured Flutter device when prompted. Generated providers are committed. After changing provider definitions, regenerate them with `dart run build_runner build`.
 
-### Testing
-
-```bash
-flutter test          # 205 tests
-flutter analyze       # 0 issues
+```sh
+flutter analyze
+flutter test
 ```
 
----
+See [AGENTS.md](AGENTS.md) for development conventions and required Git hook setup, and the [Android release checklist](docs/play_store.md) for signing and Google Play publication.
 
 ## Architecture
 
-The app follows a reactive data flow: on cold start, a loading screen is shown while three CSV datasets are fetched in parallel from data.gov.rs. Riverpod providers cache the parsed data for the app's lifetime. GoRouter redirects to the dashboard once the primary dataset is ready — secondary datasets (farm size, age) load independently and don't block navigation.
+Riverpod providers fetch and parse the three CSV datasets in parallel. GoRouter opens the dashboard when the primary registry dataset is ready. Farm-size and age data load independently. A name resolver matches inconsistent CSV municipality names to the GeoJSON boundaries.
 
-Municipality names from government CSVs vary in spelling, encoding, and diacritics. A dedicated name resolver normalizes these and maps them to canonical GeoJSON boundary names.
+| Path | Responsibility |
+|---|---|
+| [lib/data](lib/data) | Sources, CSV parsing, models and municipality name resolution |
+| [lib/providers](lib/providers) | Async data and preference providers |
+| [lib/screens](lib/screens) | Dashboard, municipality details, trends, map and About |
+| [lib/navigation](lib/navigation) | GoRouter configuration and bottom navigation |
+| [lib/layout](lib/layout) | Responsive layout |
 
-```
-lib/
-├── data/           # CSV parsers, loaders, sources, name resolution
-│   └── models/     # Domain models (records, snapshots, enums)
-├── providers/      # Riverpod async providers (generated)
-├── screens/        # 5 screens, each in own directory
-├── navigation/     # GoRouter config + bottom nav shell
-├── layout/         # Responsive breakpoints + scaffold
-└── theme.dart      # Material 3 design tokens
-```
+Built with Flutter, Riverpod, GoRouter, fl_chart, flutter_map and Material 3. See [pubspec.yaml](pubspec.yaml) for dependencies and [app family conventions](https://github.com/rus89/serbia-open-data-website#keeping-the-apps-in-sync) for shared publisher and help behavior.
 
----
-
-## License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
-
----
-
-Built with [Flutter](https://flutter.dev) and open data from [data.gov.rs](https://data.gov.rs)
-
-See the shared [app family conventions](https://github.com/rus89/serbia-open-data-website#keeping-the-apps-in-sync) when updating publisher links, source attribution, error recovery, and Flutter checks.
+[MIT license](LICENSE).
