@@ -203,3 +203,9 @@ Kimi Code now follows the same project conventions as Claude Code:
 - `.claude/hooks/session_start.sh` failed on every prompt with exit 64: `flutter analyze` no longer accepts `--fatal-lints --fatal-performance --fatal-hints --fatal-build` (only `--fatal-infos --fatal-warnings` exist). Replaced the flag set to match the Kimi port; hook now exits 0.
 - Timed the corrected gate at ~16s wall clock (analyze + 290 tests), safely inside Claude Code's 60s default hook timeout — but it adds that latency to every single prompt. If it gets annoying, options are moving it to a `Stop` hook or dropping `flutter test` from it.
 - The script is named `session_start.sh` but wired to `UserPromptSubmit` (SessionStart runs `check-memory-freshness.sh`). Left the name alone — renaming would touch `settings.json` too and wasn't part of the fix.
+
+## 2026-12-01: Publisher links and offline help
+
+Static About/help remains available without RPG data. The router gates data screens while permitting About, so a network failure does not hide source information, feedback, or privacy. Feedback can omit the version when platform metadata is unavailable; its copyable email fallback remains usable. Serbia Open Data's portfolio and privacy links share the rus89.github.io/serbia-open-data-website base. Each overview dataset displays its own snapshot date because their latest available dates may differ.
+
+Flutter checks use the locally verified 3.41.3 SDK and existing committed generated providers; no generation or signing is needed for analysis and tests.

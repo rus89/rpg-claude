@@ -134,3 +134,5 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 ---
 
 Built with [Flutter](https://flutter.dev) and open data from [data.gov.rs](https://data.gov.rs)
+
+See the shared [app family conventions](https://github.com/rus89/serbia-open-data-website#keeping-the-apps-in-sync) when updating publisher links, source attribution, error recovery, and Flutter checks.
