@@ -506,6 +506,37 @@ class _BarChartSection extends StatelessWidget {
           builder: (context, constraints) {
             final chartWidth = constraints.maxWidth;
             final barCount = OrgForm.values.length;
+            final textScaler = MediaQuery.textScalerOf(context);
+            if (chartWidth < 600 * textScaler.scale(12) / 12) {
+              return Semantics(
+                container: true,
+                label: semanticLabel,
+                child: Column(
+                  children: [
+                    for (final form in OrgForm.values)
+                      _OrganizationBar(
+                        form: form,
+                        count: byOrgForm[form] ?? 0,
+                        maxCount: maxValue,
+                      ),
+                  ],
+                ),
+              );
+            }
+            final labelStyle = Theme.of(context).textTheme.bodySmall!.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+            );
+            final labelWidth = chartWidth / barCount - 8;
+            var labelHeight = 0.0;
+            for (final form in OrgForm.values) {
+              final painter = TextPainter(
+                text: TextSpan(text: form.displayName, style: labelStyle),
+                textDirection: Directionality.of(context),
+                textScaler: textScaler,
+              )..layout(maxWidth: labelWidth);
+              if (painter.height > labelHeight) labelHeight = painter.height;
+              painter.dispose();
+            }
             final permanent = showPermanentTooltips(
               chartWidth: chartWidth,
               barCount: barCount,
@@ -537,6 +568,7 @@ class _BarChartSection extends StatelessWidget {
                 height: isDesktop(context) ? 360 : 240,
                 child: BarChart(
                   BarChartData(
+                    alignment: BarChartAlignment.spaceAround,
                     maxY: maxValue * 1.15,
                     barGroups: barGroups,
                     barTouchData: BarTouchData(
@@ -563,13 +595,18 @@ class _BarChartSection extends StatelessWidget {
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
+                          reservedSize: labelHeight + 8,
                           getTitlesWidget: (value, _) {
                             final form = OrgForm.values[value.toInt()];
                             return Padding(
                               padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                form.displayName.split(' ').first,
-                                style: const TextStyle(fontSize: 12),
+                              child: SizedBox(
+                                width: labelWidth,
+                                child: Text(
+                                  form.displayName,
+                                  textAlign: TextAlign.center,
+                                  style: labelStyle,
+                                ),
                               ),
                             );
                           },
@@ -592,6 +629,62 @@ class _BarChartSection extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+class _OrganizationBar extends StatelessWidget {
+  const _OrganizationBar({
+    required this.form,
+    required this.count,
+    required this.maxCount,
+  });
+
+  final OrgForm form;
+  final int count;
+  final int maxCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final formattedCount = NumberFormat('#,###', 'sr').format(count);
+    return Semantics(
+      container: true,
+      label: '${form.displayName}, $formattedCount gazdinstava',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: Text(form.displayName)),
+                  const SizedBox(width: 12),
+                  Text(
+                    formattedCount,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: maxCount > 0 ? count / maxCount : 0,
+                  minHeight: 8,
+                  color: Theme.of(context).colorScheme.primary,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

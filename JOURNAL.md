@@ -173,3 +173,9 @@ GeoAgro follows Udahni's full-screen introduction layout: centered 80-pixel icon
 ## 2026-12-01: App-family visual roles
 
 Milan chose Udahni as the app-family style reference while retaining GeoAgro's olive, cream, and amber identity. Shared roles use the Android Material font, surface toolbars with start-aligned 22-pixel medium titles, 16-pixel section titles, 16/14-pixel body text, and supporting labels of at least 12 pixels. Navigation distinguishes selected destinations with a tonal indicator, color, and weight. About's centered identity uses an opaque primary-tinted-to-surface gradient; data cards and charts retain their own information structure.
+
+## 2026-12-01: Organization category readability
+
+The seven organization names do not fit side by side on a phone, and splitting them at the first space hides their meaning. Compact overview layouts pair each full category with its count and a proportional bar. Wide layouts wrap complete captions and reserve their measured scaled-text height. Municipality details already pair full category names and counts in a list.
+
+A separate enlarged-text limitation remains in the farm-size legend: its unbounded label rows can overflow at 200% text on a 411-pixel phone. Organization-category regression tests isolate secondary datasets so their assertions target the affected layout.
