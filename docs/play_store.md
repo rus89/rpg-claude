@@ -59,12 +59,14 @@ Use `production_status` to follow the release through review and publication.
 
 The expected Serbian title and short description live in `aso/sr.json`. Keep
 these fields aligned with the approved copy for the task. Use the shared checker
-from the companion `serbia-open-data-website` checkout. Replace `REF` with the
-app repository commit recorded before editing the listing.
+from the companion `serbia-open-data-website` checkout. Replace
+`/path/to/reviewed/checkout` with the app checkout or worktree being changed.
+Before editing, run `git -C /path/to/reviewed/checkout rev-parse HEAD` and retain
+the result as `REF` for the baseline, including checks after merging.
 
 ```sh
-./scripts/aso check geoagro --locale sr --base REF --fields title
-./scripts/aso verify-live geoagro --locale sr --country RS
+./scripts/aso check geoagro --app-dir /path/to/reviewed/checkout --locale sr --base REF --fields title
+./scripts/aso verify-live geoagro --app-dir /path/to/reviewed/checkout --locale sr --country RS
 ```
 
 For a title-only task, `check` validates the copy and rejects changes to the
