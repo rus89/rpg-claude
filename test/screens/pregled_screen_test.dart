@@ -18,6 +18,7 @@ import 'package:rpg_claude/providers/age_provider.dart';
 import 'package:rpg_claude/providers/data_provider.dart';
 import 'package:rpg_claude/providers/farm_size_provider.dart';
 import 'package:rpg_claude/screens/pregled/pregled_screen.dart';
+import 'package:rpg_claude/theme.dart';
 
 Record _rec(
   String name, {
@@ -137,17 +138,123 @@ final _resolver = NameResolver([
   'Cacak',
 ]);
 
-Widget _buildApp() => ProviderScope(
+Widget _buildApp({
+  List<Snapshot>? snapshots,
+  TextScaler textScaler = TextScaler.noScaling,
+  bool includeSecondaryData = true,
+}) => ProviderScope(
   overrides: [
-    dataRepositoryProvider.overrideWith(() => _FixtureRepository()),
+    dataRepositoryProvider.overrideWith(
+      () => _FixtureRepository(snapshots: snapshots),
+    ),
     nameResolverProvider.overrideWith((ref) async => _resolver),
-    farmSizeRepositoryProvider.overrideWith(() => _FixtureFarmSizeRepository()),
-    ageRepositoryProvider.overrideWith(() => _FixtureAgeRepository()),
+    farmSizeRepositoryProvider.overrideWith(
+      () => _FixtureFarmSizeRepository(empty: !includeSecondaryData),
+    ),
+    ageRepositoryProvider.overrideWith(
+      () => _FixtureAgeRepository(empty: !includeSecondaryData),
+    ),
   ],
-  child: const MaterialApp(home: Scaffold(body: PregledScreen())),
+  child: MaterialApp(
+    theme: appTheme,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+      child: child!,
+    ),
+    home: const Scaffold(body: PregledScreen()),
+  ),
 );
 
 void main() {
+  for (final (width, scale) in [(320.0, 1.0), (411.0, 1.0), (411.0, 2.0)]) {
+    testWidgets(
+      'phone categories show full labels and values at $width dp and $scale scale',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final semantics = tester.ensureSemantics();
+        try {
+          final snapshot = Snapshot(
+            date: DateTime(2026, 6, 8),
+            records: [
+              for (final (index, form) in OrgForm.values.indexed)
+                _rec(
+                  'Barajevo',
+                  orgForm: form,
+                  registered: 1250 + index,
+                  active: 1250 + index,
+                ),
+            ],
+          );
+          await tester.pumpWidget(
+            _buildApp(
+              snapshots: [snapshot],
+              textScaler: TextScaler.linear(scale),
+              includeSecondaryData: false,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          for (final (index, form) in OrgForm.values.indexed) {
+            final label = find.text(form.displayName);
+            expect(label, findsOneWidget);
+            await tester.ensureVisible(label);
+            await tester.pumpAndSettle();
+            final row = find
+                .ancestor(of: label, matching: find.byType(Row))
+                .first;
+            final value = find.descendant(
+              of: row,
+              matching: find.text('1.${250 + index}'),
+            );
+            expect(value, findsOneWidget);
+            final labelRect = tester.getRect(label);
+            final valueRect = tester.getRect(value);
+            expect(labelRect.left, greaterThanOrEqualTo(16));
+            expect(labelRect.right, lessThanOrEqualTo(valueRect.left - 12));
+            expect(valueRect.right, lessThanOrEqualTo(width - 16));
+            expect(
+              find.bySemanticsLabel(
+                '${form.displayName}, 1.${250 + index} gazdinstava',
+              ),
+              findsOneWidget,
+            );
+          }
+          expect(tester.takeException(), isNull);
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  }
+
+  for (final width in [800.0, 1200.0]) {
+    testWidgets('wide category chart wraps full labels at $width dp', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(_buildApp());
+      await tester.pumpAndSettle();
+
+      Rect? previous;
+      for (final form in OrgForm.values) {
+        final label = find.text(form.displayName);
+        expect(label, findsOneWidget);
+        final rect = tester.getRect(label);
+        if (previous != null) {
+          expect(rect.left, greaterThan(previous.right));
+        }
+        previous = rect;
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('shows loaded coverage and Serbian dates and numbers', (
     tester,
   ) async {
@@ -403,8 +510,12 @@ void main() {
 }
 
 class _FixtureRepository extends DataRepository {
+  _FixtureRepository({this.snapshots});
+
+  final List<Snapshot>? snapshots;
+
   @override
-  Future<List<Snapshot>> build() async => _fixtureSnapshots;
+  Future<List<Snapshot>> build() async => snapshots ?? _fixtureSnapshots;
 }
 
 class _SingleSnapshotRepository extends DataRepository {
@@ -413,13 +524,22 @@ class _SingleSnapshotRepository extends DataRepository {
 }
 
 class _FixtureFarmSizeRepository extends FarmSizeRepository {
+  _FixtureFarmSizeRepository({this.empty = false});
+
+  final bool empty;
+
   @override
-  Future<List<FarmSizeSnapshot>> build() async => [_farmSizeSnapshot];
+  Future<List<FarmSizeSnapshot>> build() async =>
+      empty ? [] : [_farmSizeSnapshot];
 }
 
 class _FixtureAgeRepository extends AgeRepository {
+  _FixtureAgeRepository({this.empty = false});
+
+  final bool empty;
+
   @override
-  Future<List<AgeSnapshot>> build() async => [_ageSnapshot];
+  Future<List<AgeSnapshot>> build() async => empty ? [] : [_ageSnapshot];
 }
 
 class _ErrorFarmSizeRepository extends FarmSizeRepository {
