@@ -166,6 +166,28 @@ Widget _buildApp({
 );
 
 void main() {
+  testWidgets('phone summary cards reflow when the user enlarges text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(411, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final scale in [1.0, 1.5]) {
+      await tester.pumpWidget(_buildApp(textScaler: TextScaler.linear(scale)));
+      await tester.pumpAndSettle();
+      final first = tester.getRect(find.text('Ukupno registrovanih'));
+      final second = tester.getRect(find.text('Aktivnih gazdinstava'));
+      if (scale == 1) {
+        expect(second.top, first.top);
+      } else {
+        expect(second.top, greaterThan(first.bottom));
+        expect(second.left, first.left);
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   for (final (width, scale) in [(320.0, 1.0), (411.0, 1.0), (411.0, 2.0)]) {
     testWidgets(
       'phone categories show full labels and values at $width dp and $scale scale',
@@ -375,6 +397,33 @@ void main() {
   });
 
   group('farm size section', () {
+    testWidgets('populated legend wraps at 200% phone text', (tester) async {
+      tester.view.physicalSize = const Size(411, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _buildApp(textScaler: const TextScaler.linear(2)),
+      );
+      await tester.pumpAndSettle();
+
+      for (final label in [
+        '≤5 ha: 81,2%',
+        '5–20 ha: 15,2%',
+        '20–100 ha: 3,0%',
+        '>100 ha: 0,5%',
+      ]) {
+        final text = find.text(label);
+        expect(text, findsOneWidget);
+        await tester.ensureVisible(text);
+        await tester.pumpAndSettle();
+        final rect = tester.getRect(text);
+        expect(rect.left, greaterThanOrEqualTo(32));
+        expect(rect.right, lessThanOrEqualTo(411 - 32));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shows farm size average headline', (tester) async {
       await tester.pumpWidget(_buildApp());
       await tester.pumpAndSettle();
