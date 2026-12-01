@@ -169,3 +169,7 @@ About ends with the introduction replay action, directly after privacy. The intr
 ## 2026-12-01: App-family introduction layout
 
 GeoAgro follows Udahni's full-screen introduction layout: centered 80-pixel icons, bold headings, animated progress dots, and the Preskoči / Dalje / Počni footer. It keeps its olive and cream theme and introduces its own four data tabs. Date differences and missing values are explained on the relevant cards. Swiping supports backward navigation; card content scrolls for larger text. About replay finishes at the overview, with normal data-loading redirects still applied.
+
+## 2026-12-01: App-family visual roles
+
+Milan chose Udahni as the app-family style reference while retaining GeoAgro's olive, cream, and amber identity. Shared roles use the Android Material font, surface toolbars with start-aligned 22-pixel medium titles, 16-pixel section titles, 16/14-pixel body text, and supporting labels of at least 12 pixels. Navigation distinguishes selected destinations with a tonal indicator, color, and weight. About's centered identity uses an opaque primary-tinted-to-surface gradient; data cards and charts retain their own information structure.

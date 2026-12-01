@@ -47,6 +47,36 @@ void main() {
       final image = tester.widget<Image>(logo);
       expect((image.image as AssetImage).assetName, 'assets/icon/app_icon.png');
       expect(tester.getSize(logo), const Size(80, 80));
+      final header = find.ancestor(
+        of: logo,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).gradient != null,
+        ),
+      );
+      expect(header, findsOneWidget);
+      final headerWidget = tester.widget<Container>(header);
+      final decoration = headerWidget.decoration! as BoxDecoration;
+      final gradient = decoration.gradient! as LinearGradient;
+      expect(gradient.begin, Alignment.topLeft);
+      expect(gradient.end, Alignment.bottomRight);
+      expect(gradient.colors, [
+        Color.alphaBlend(
+          appTheme.colorScheme.primary.withValues(alpha: 0.12),
+          appTheme.colorScheme.surface,
+        ),
+        appTheme.colorScheme.surface,
+      ]);
+      expect(decoration.borderRadius, BorderRadius.circular(12));
+      expect(headerWidget.padding, const EdgeInsets.all(16));
+      final scrollView = find.byType(SingleChildScrollView);
+      expect(tester.getRect(header).left, tester.getRect(scrollView).left + 16);
+      expect(
+        tester.getRect(header).right,
+        tester.getRect(scrollView).right - 16,
+      );
       final identity = [
         logo,
         find.text('GeoAgro Srbija'),

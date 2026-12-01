@@ -20,15 +20,43 @@ void main() {
     );
   });
 
-  test('app bar uses primary color background with white foreground', () {
+  test('app bar uses a surface and start-aligned Material title', () {
     expect(
       appTheme.appBarTheme.backgroundColor!.toARGB32(),
-      equals(const Color(0xFF5C7A45).toARGB32()),
+      appTheme.colorScheme.surface.toARGB32(),
     );
     expect(
       appTheme.appBarTheme.foregroundColor!.toARGB32(),
-      equals(const Color(0xFFFFFFFF).toARGB32()),
+      appTheme.colorScheme.onSurface.toARGB32(),
     );
+    expect(appTheme.appBarTheme.centerTitle, isFalse);
+    expect(appTheme.appBarTheme.titleSpacing, 16);
+    expect(appTheme.appBarTheme.titleTextStyle?.fontSize, 22);
+    expect(appTheme.appBarTheme.titleTextStyle?.fontWeight, FontWeight.w500);
+  });
+
+  test('text roles share the app family reading scale', () {
+    expect(appTheme.textTheme.titleMedium?.fontSize, 16);
+    expect(appTheme.textTheme.titleMedium?.fontWeight, FontWeight.w600);
+    expect(appTheme.textTheme.bodyLarge?.fontSize, 16);
+    expect(appTheme.textTheme.bodyMedium?.fontSize, 14);
+    expect(appTheme.textTheme.bodySmall?.fontSize, 12);
+    expect(appTheme.textTheme.labelSmall?.fontSize, 12);
+  });
+
+  test('navigation distinguishes selected and inactive destinations', () {
+    final navigation = appTheme.navigationBarTheme;
+    final selected = navigation.labelTextStyle!.resolve({
+      WidgetState.selected,
+    })!;
+    final inactive = navigation.labelTextStyle!.resolve({})!;
+    expect(selected.fontSize, 12);
+    expect(inactive.fontSize, 12);
+    expect(selected.fontWeight, FontWeight.w600);
+    expect(inactive.fontWeight, FontWeight.w500);
+    expect(selected.color, appTheme.colorScheme.primary);
+    expect(inactive.color, appTheme.colorScheme.onSurfaceVariant);
+    expect(navigation.indicatorColor, appTheme.colorScheme.primaryContainer);
   });
 
   test('card theme has 12px border radius', () {

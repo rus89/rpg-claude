@@ -9,19 +9,31 @@ const _surface = Color(0xFFFFFFFF);
 const _textPrimary = Color(0xFF1A1A1A);
 const _textSecondary = Color(0xFF6B6B6B);
 
+final _colorScheme = ColorScheme.fromSeed(
+  seedColor: _primary,
+  primary: _primary,
+  surface: _surface,
+  onSurface: _textPrimary,
+  onSurfaceVariant: _textSecondary,
+);
+
 final appTheme = ThemeData(
   useMaterial3: true,
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: _primary,
-    primary: _primary,
-    surface: _surface,
-    onSurface: _textPrimary,
-  ),
+  colorScheme: _colorScheme,
   scaffoldBackgroundColor: _background,
   appBarTheme: const AppBarTheme(
-    backgroundColor: _primary,
-    foregroundColor: Colors.white,
+    backgroundColor: _surface,
+    foregroundColor: _textPrimary,
+    surfaceTintColor: Colors.transparent,
     elevation: 0,
+    scrolledUnderElevation: 0,
+    centerTitle: false,
+    titleSpacing: 16,
+    titleTextStyle: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w500,
+      color: _textPrimary,
+    ),
   ),
   cardTheme: CardThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -31,9 +43,24 @@ final appTheme = ThemeData(
   ),
   navigationBarTheme: NavigationBarThemeData(
     backgroundColor: _surface,
-    indicatorColor: _primary.withValues(alpha: 0.15),
-    labelTextStyle: const WidgetStatePropertyAll(
-      TextStyle(fontSize: 12, color: _textSecondary),
+    indicatorColor: _colorScheme.primaryContainer,
+    labelTextStyle: WidgetStateProperty.resolveWith(
+      (states) => TextStyle(
+        fontSize: 12,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w600
+            : FontWeight.w500,
+        color: states.contains(WidgetState.selected)
+            ? _primary
+            : _textSecondary,
+      ),
+    ),
+    iconTheme: WidgetStateProperty.resolveWith(
+      (states) => IconThemeData(
+        color: states.contains(WidgetState.selected)
+            ? _primary
+            : _textSecondary,
+      ),
     ),
   ),
   chipTheme: const ChipThemeData(
@@ -62,9 +89,23 @@ final appTheme = ThemeData(
   ),
   textTheme: const TextTheme(
     headlineSmall: TextStyle(fontWeight: FontWeight.w800, color: _textPrimary),
-    titleMedium: TextStyle(fontWeight: FontWeight.w700, color: _textPrimary),
-    bodyMedium: TextStyle(fontWeight: FontWeight.w400, color: _textPrimary),
-    bodySmall: TextStyle(fontWeight: FontWeight.w500, color: _textSecondary),
+    titleMedium: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: _textPrimary,
+    ),
+    bodyLarge: TextStyle(fontSize: 16, color: _textPrimary),
+    bodyMedium: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: _textPrimary,
+    ),
+    bodySmall: TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      color: _textSecondary,
+    ),
+    labelSmall: TextStyle(fontSize: 12, color: _textSecondary),
   ),
 );
 

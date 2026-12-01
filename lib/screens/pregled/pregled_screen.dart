@@ -443,7 +443,7 @@ class _AgeSummary extends ConsumerWidget {
                                         padding: const EdgeInsets.only(top: 4),
                                         child: Text(
                                           sortedBrackets[idx].key.displayName,
-                                          style: const TextStyle(fontSize: 9),
+                                          style: const TextStyle(fontSize: 12),
                                         ),
                                       );
                                     },
@@ -569,7 +569,7 @@ class _BarChartSection extends StatelessWidget {
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
                                 form.displayName.split(' ').first,
-                                style: const TextStyle(fontSize: 9),
+                                style: const TextStyle(fontSize: 12),
                               ),
                             );
                           },
