@@ -144,3 +144,10 @@ First overlay approach built a `displayNameByNormalised` map from CSV names and 
 - Internet permission missing from main AndroidManifest.xml — only in debug manifest. Will fail in release builds.
 - Tile layer `ClientException` logs in tests are noisy but harmless. Could be suppressed if needed.
 - Milan needs to re-test the map on device to verify all municipalities now render with colour.
+
+
+## 2026-12-01: Publisher links and offline help
+
+Static About/help remains available without RPG data. The router gates data screens while permitting About, so a network failure does not hide source information, feedback, or privacy. Feedback can omit the version when platform metadata is unavailable; its copyable email fallback remains usable. Serbia Open Data's portfolio and privacy links share the rus89.github.io/serbia-open-data-website base. Each overview dataset displays its own snapshot date because their latest available dates may differ.
+
+Flutter checks use the locally verified 3.41.3 SDK and existing committed generated providers; no generation or signing is needed for analysis and tests.

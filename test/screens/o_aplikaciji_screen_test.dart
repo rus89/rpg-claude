@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:rpg_claude/screens/o_aplikaciji/o_aplikaciji_screen.dart';
 import 'package:rpg_claude/theme.dart';
+import 'package:rpg_claude/providers/package_info_provider.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 void main() {
@@ -72,127 +73,24 @@ void main() {
     });
   });
 
-  group('feedback tile disabled state', () {
-    testWidgets(
-      'feedback tile reports isEnabled:false and dims icon + chevron before '
-      'PackageInfo loads',
-      (tester) async {
-        final handle = tester.ensureSemantics();
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              theme: appTheme,
-              home: const OAplikacijiScreen(),
-            ),
-          ),
-        );
-        // Do NOT pumpAndSettle — we want the state before _loadPackageInfo resolves.
-        await tester.pump();
-
-        final data = tester
-            .getSemantics(find.byIcon(Icons.mail_outline))
-            .getSemanticsData();
-        // ignore: deprecated_member_use
-        expect(data.hasFlag(SemanticsFlag.isButton), isTrue);
-        // ignore: deprecated_member_use
-        expect(data.hasFlag(SemanticsFlag.isEnabled), isFalse);
-
-        // The leading icon and trailing chevron must have a visible disabled
-        // affordance so taps don't silently vanish.
-        final mailIconOpacity = _nearestOpacity(
-          tester,
-          find.byIcon(Icons.mail_outline),
-        );
-        expect(mailIconOpacity, isNotNull);
-        expect(mailIconOpacity!.opacity, lessThanOrEqualTo(0.5));
-
-        // The chevron inside the feedback tile should share the disabled
-        // affordance. Scope the search to the feedback tile subtree so we
-        // don't accidentally match the (enabled) rate tile's chevron.
-        final feedbackTile = find.ancestor(
-          of: find.byIcon(Icons.mail_outline),
-          matching: find.byType(Semantics),
-        );
-        final chevron = find.descendant(
-          of: feedbackTile.first,
-          matching: find.byIcon(Icons.chevron_right),
-        );
-        expect(chevron, findsOneWidget);
-        final chevronOpacity = _nearestOpacity(tester, chevron);
-        expect(chevronOpacity, isNotNull);
-        expect(chevronOpacity!.opacity, lessThanOrEqualTo(0.5));
-
-        handle.dispose();
-      },
+  testWidgets('publisher, version, and dataset scope are visible', (
+    tester,
+  ) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'GeoAgro Srbija',
+      packageName: 'com.serbiaOpenData.rpg_claude',
+      version: '1.0.1',
+      buildNumber: '4',
+      buildSignature: '',
     );
-
-    testWidgets('feedback tile stays disabled and no exception leaks when '
-        'PackageInfo.fromPlatform throws', (tester) async {
-      // Force the package_info_plus method channel to throw so the
-      // _loadPackageInfo catch block runs. This is the scenario a real
-      // device could hit if the plugin fails to initialise.
-      final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      const channel = MethodChannel('dev.fluttercommunity.plus/package_info');
-      messenger.setMockMethodCallHandler(channel, (call) async {
-        throw PlatformException(code: 'UNAVAILABLE');
-      });
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(tester.takeException(), isNull);
-
-      final data = tester
-          .getSemantics(find.byIcon(Icons.mail_outline))
-          .getSemanticsData();
-      // ignore: deprecated_member_use
-      expect(data.hasFlag(SemanticsFlag.isEnabled), isFalse);
-      handle.dispose();
-    });
-
-    testWidgets(
-      'feedback tile becomes enabled and removes dim once PackageInfo loads',
-      (tester) async {
-        PackageInfo.setMockInitialValues(
-          appName: 'GeoAgro Srbija',
-          packageName: 'com.serbiaOpenData.rpg_claude',
-          version: '1.0.1',
-          buildNumber: '4',
-          buildSignature: '',
-        );
-        final handle = tester.ensureSemantics();
-        await tester.pumpWidget(
-          ProviderScope(
-            child: MaterialApp(
-              theme: appTheme,
-              home: const OAplikacijiScreen(),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        final data = tester
-            .getSemantics(find.byIcon(Icons.mail_outline))
-            .getSemanticsData();
-        // ignore: deprecated_member_use
-        expect(data.hasFlag(SemanticsFlag.isEnabled), isTrue);
-
-        final mailIconOpacity = _nearestOpacity(
-          tester,
-          find.byIcon(Icons.mail_outline),
-        );
-        // Either there is no dimming ancestor, or it's fully opaque.
-        expect(mailIconOpacity?.opacity ?? 1.0, equals(1.0));
-        handle.dispose();
-      },
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: OAplikacijiScreen())),
     );
+    await tester.pumpAndSettle();
+    expect(find.text('Serbia Open Data'), findsOneWidget);
+    expect(find.text('Verzija: v1.0.1+4'), findsOneWidget);
+    expect(find.textContaining('starosnoj strukturi'), findsWidgets);
+    expect(find.textContaining('veličini gazdinstava'), findsWidgets);
   });
 
   group('action tiles', () {
@@ -214,7 +112,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Oceni aplikaciju'), findsOneWidget);
-      expect(find.text('Prijavite grešku ili predlog'), findsOneWidget);
+      expect(find.text('Pošalji povratnu informaciju'), findsOneWidget);
     });
 
     testWidgets('renders Privacy Policy tile with button semantics', (
@@ -390,6 +288,47 @@ void main() {
       },
     );
 
+    testWidgets('portfolio tile opens the publisher website', (tester) async {
+      final launcher = await installLauncher();
+      await pumpAt(tester, size: const Size(800, 2000));
+      await tester.tap(find.text('Sve aplikacije'));
+      await tester.pumpAndSettle();
+      expect(
+        launcher.launched.single,
+        'https://rus89.github.io/serbia-open-data-website/',
+      );
+    });
+
+    testWidgets('feedback remains usable when package metadata fails', (
+      tester,
+    ) async {
+      final launcher = await installLauncher(result: false);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            packageInfoProvider.overrideWith(
+              (ref) async => throw PlatformException(code: 'UNAVAILABLE'),
+            ),
+          ],
+          child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Pošalji povratnu informaciju'),
+        150,
+      );
+      await tester.tap(find.text('Pošalji povratnu informaciju'));
+      await tester.pumpAndSettle();
+      expect(
+        Uri.parse(launcher.launched.single).queryParameters['body'],
+        isEmpty,
+      );
+      expect(find.textContaining('Pošaljite poruku na'), findsOneWidget);
+      expect(find.text('Kopiraj'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('privacy tile launches Privacy Policy URL', (tester) async {
       final launcher = await installLauncher();
       await pumpAt(tester, size: const Size(800, 2000));
@@ -401,7 +340,7 @@ void main() {
       expect(launcher.launched, hasLength(1));
       expect(
         launcher.launched.single,
-        equals('https://sites.google.com/view/serbiaopendata/home'),
+        equals('https://rus89.github.io/serbia-open-data-website/privacy.html'),
       );
     });
 
@@ -438,16 +377,13 @@ void main() {
         await installLauncher(throwError: PlatformException(code: 'FAILED'));
         await pumpAt(tester, size: const Size(800, 2000));
 
-        await tester.tap(find.text('Prijavite grešku ili predlog'));
+        await tester.tap(find.text('Pošalji povratnu informaciju'));
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
         // The SnackBar text must surface the fallback email so the user has
         // something they can act on.
-        expect(
-          find.textContaining('serbiaopendataapps@gmail.com'),
-          findsOneWidget,
-        );
+        expect(find.textContaining('Pošaljite poruku na'), findsOneWidget);
         // And a Kopiraj action so they can actually copy the email.
         final action = tester.widget<SnackBarAction>(
           find.byType(SnackBarAction),
@@ -479,7 +415,7 @@ void main() {
 
         await pumpAt(tester, size: const Size(800, 2000));
 
-        await tester.tap(find.text('Prijavite grešku ili predlog'));
+        await tester.tap(find.text('Pošalji povratnu informaciju'));
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Kopiraj'));
@@ -497,6 +433,7 @@ void main() {
       await installLauncher(throwError: PlatformException(code: 'FAILED'));
       await pumpAt(tester);
 
+      await tester.ensureVisible(find.text('data.gov.rs'));
       await tester.tap(find.text('data.gov.rs'));
       await tester.pumpAndSettle();
 
@@ -525,15 +462,4 @@ class _RecordingUrlLauncher extends Fake
 
   @override
   Future<bool> canLaunch(String url) async => true;
-}
-
-// Returns the nearest Opacity ancestor of [of], or null if none exists.
-Opacity? _nearestOpacity(WidgetTester tester, Finder of) {
-  final matches = tester
-      .widgetList<Opacity>(
-        find.ancestor(of: of, matching: find.byType(Opacity)),
-      )
-      .toList();
-  if (matches.isEmpty) return null;
-  return matches.first;
 }

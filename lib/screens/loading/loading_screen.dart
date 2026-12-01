@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../data/fetch_error.dart';
 import '../../providers/data_provider.dart';
 
@@ -40,6 +41,10 @@ class LoadingScreen extends ConsumerWidget {
                 ElevatedButton(
                   onPressed: () => ref.invalidate(dataRepositoryProvider),
                   child: const Text('Pokušaj ponovo'),
+                ),
+                TextButton(
+                  onPressed: () => context.go('/o-aplikaciji'),
+                  child: const Text('O aplikaciji i pomoć'),
                 ),
               ],
             ),

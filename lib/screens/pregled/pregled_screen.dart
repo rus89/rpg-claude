@@ -92,6 +92,15 @@ class _PregledBody extends StatelessWidget {
       (sum, r) => sum + r.activeHoldings,
     );
 
+    final municipalityCount = latest.records
+        .map(
+          (record) =>
+              resolver?.canonicalKey(record.municipalityName) ??
+              normaliseSerbianName(record.municipalityName),
+        )
+        .toSet()
+        .length;
+
     final activityRate = totalRegistered > 0
         ? totalActive / totalRegistered * 100
         : 0.0;
@@ -100,6 +109,14 @@ class _PregledBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Podaci na dan: ${DateFormat('dd.MM.yyyy').format(latest.date)}'),
+        Text(
+          'Period: ${DateFormat('dd.MM.yyyy').format(snapshots.first.date)} – '
+          '${DateFormat('dd.MM.yyyy').format(latest.date)}',
+        ),
+        Text(
+          'Učitani snimci: ${fmt.format(snapshots.length)} • '
+          'Opštine: ${fmt.format(municipalityCount)}',
+        ),
         const SizedBox(height: 16),
         IntrinsicHeight(
           child: Row(
@@ -213,6 +230,9 @@ class _FarmSizeSummary extends ConsumerWidget {
             Text(
               'Veličina gazdinstava',
               style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(
+              'Veličina — podaci na dan: ${DateFormat('dd.MM.yyyy').format(latest.date)}',
             ),
             const SizedBox(height: 8),
             DecoratedBox(
@@ -331,6 +351,9 @@ class _AgeSummary extends ConsumerWidget {
             Text(
               'Starosna struktura nosioca',
               style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(
+              'Starost — podaci na dan: ${DateFormat('dd.MM.yyyy').format(latest.date)}',
             ),
             const SizedBox(height: 8),
             DecoratedBox(

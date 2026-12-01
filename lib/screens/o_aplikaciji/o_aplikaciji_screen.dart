@@ -20,7 +20,8 @@ const _feedbackSubject = 'GeoAgro Srbija — povratna informacija';
 const _linkErrorMessage = 'Nije moguće otvoriti link.';
 const _feedbackErrorMessage =
     'Nije moguće otvoriti mail klijent. Pošaljite poruku na $_feedbackEmail';
-const _privacyPolicyUrl = 'https://sites.google.com/view/serbiaopendata/home';
+const _portfolioUrl = 'https://rus89.github.io/serbia-open-data-website/';
+const _privacyPolicyUrl = '${_portfolioUrl}privacy.html';
 
 class OAplikacijiScreen extends ConsumerStatefulWidget {
   const OAplikacijiScreen({super.key});
@@ -42,7 +43,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
     }
   }
 
-  Future<void> _openFeedback(PackageInfo info) async {
+  Future<void> _openFeedback(PackageInfo? info) async {
     try {
       final opened = await launchUrl(
         buildFeedbackUri(info),
@@ -54,10 +55,10 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
     }
   }
 
-  Future<void> _openPrivacyPolicy() async {
+  Future<void> _openLink(String url) async {
     try {
       final opened = await launchUrl(
-        Uri.parse(_privacyPolicyUrl),
+        Uri.parse(url),
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) _showSnack(_linkErrorMessage);
@@ -91,7 +92,6 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
     final desktop = isDesktop(context);
     final showRate = shouldShowRateTile();
     final packageInfo = ref.watch(packageInfoProvider).valueOrNull;
-    final feedbackReady = packageInfo != null;
 
     const infoCards = [
       _InfoCard(
@@ -107,7 +107,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
         icon: Icons.gavel,
         title: 'Napomena o nezavisnosti',
         body:
-            'Ova aplikacija je razvio nezavisan developer i nije '
+            'Aplikaciju razvija nezavisan izdavač Serbia Open Data i nije '
             'povezana ni sa jednim državnim organom, institucijom ili '
             'organizacijom. Podaci se preuzimaju direktno sa portala '
             'data.gov.rs i koriste se isključivo u informativne i '
@@ -117,9 +117,27 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
         icon: Icons.open_in_new,
         title: 'Izvor podataka',
         body:
-            'Podaci potiču od Uprave za agrarna plaćanja i dostupni '
-            'su na:',
-        link: _DataSourceLink(),
+            'Podaci Uprave za agrarna plaćanja obuhvataju broj registrovanih '
+            'i aktivnih gazdinstava, raspodelu po veličini gazdinstava i '
+            'broj nosilaca prema starosnoj strukturi. Preuzimaju se sa '
+            'portala data.gov.rs i prikazuju kao datirani snimci, ne kao '
+            'podaci u realnom vremenu. Izvorni skupovi:',
+        link: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _DataSourceLink(),
+            _DataSourceLink(
+              label: 'Veličina gazdinstava',
+              url:
+                  'https://data.gov.rs/sr/datasets/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/',
+            ),
+            _DataSourceLink(
+              label: 'Starosna struktura nosilaca',
+              url:
+                  'https://data.gov.rs/sr/datasets/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/',
+            ),
+          ],
+        ),
       ),
     ];
 
@@ -130,6 +148,17 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Text(
+              'Serbia Open Data',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 4),
+            const Text('Nezavisni izdavač aplikacije GeoAgro Srbija'),
+            if (packageInfo != null)
+              Text(
+                'Verzija: v${packageInfo.version}+${packageInfo.buildNumber}',
+              ),
+            const SizedBox(height: 16),
             if (desktop) ...[
               IntrinsicHeight(
                 child: Row(
@@ -146,6 +175,14 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             ] else
               ...infoCards.expand((card) => [card, const SizedBox(height: 12)]),
             const SizedBox(height: 24),
+            _ActionCard(
+              icon: Icons.apps,
+              title: 'Sve aplikacije',
+              subtitle: 'Serbia Open Data — sajt izdavača',
+              semanticsLabel: 'Otvori sve aplikacije izdavača Serbia Open Data',
+              onTap: () => _openLink(_portfolioUrl),
+            ),
+            const SizedBox(height: 12),
             if (showRate) ...[
               _ActionCard(
                 icon: Icons.star_rate,
@@ -158,10 +195,10 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             ],
             _ActionCard(
               icon: Icons.mail_outline,
-              title: 'Prijavite grešku ili predlog',
-              subtitle: 'Pošaljite poruku autoru',
+              title: 'Pošalji povratnu informaciju',
+              subtitle: _feedbackEmail,
               semanticsLabel: 'Prijavite grešku ili predlog autoru aplikacije',
-              onTap: feedbackReady ? () => _openFeedback(packageInfo) : null,
+              onTap: () => _openFeedback(packageInfo),
             ),
             const SizedBox(height: 12),
             _ActionCard(
@@ -169,7 +206,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
               title: 'Politika privatnosti',
               subtitle: 'Otvori u pregledaču',
               semanticsLabel: 'Otvori politiku privatnosti u pregledaču',
-              onTap: _openPrivacyPolicy,
+              onTap: () => _openLink(_privacyPolicyUrl),
             ),
             const SizedBox(height: 24),
             Text(
@@ -216,11 +253,13 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
 bool shouldShowRateTile({bool isWeb = kIsWeb}) => !isWeb;
 
 @visibleForTesting
-Uri buildFeedbackUri(PackageInfo info) {
+Uri buildFeedbackUri(PackageInfo? info) {
   // Encode per RFC 6068 (spaces as %20). Uri.queryParameters would encode
   // spaces as '+' (form-urlencoded), which strict mailto handlers render
   // literally instead of treating as space.
-  final body = 'Verzija aplikacije: v${info.version}+${info.buildNumber}\n\n';
+  final body = info == null
+      ? ''
+      : 'Verzija aplikacije: v${info.version}+${info.buildNumber}\n\n';
   return Uri.parse(
     'mailto:$_feedbackEmail'
     '?subject=${Uri.encodeComponent(_feedbackSubject)}'
@@ -345,14 +384,20 @@ const _dataSourceUrl =
     'https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/';
 
 class _DataSourceLink extends StatelessWidget {
-  const _DataSourceLink();
+  const _DataSourceLink({
+    this.label = 'data.gov.rs',
+    this.url = _dataSourceUrl,
+  });
+
+  final String label;
+  final String url;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () => _openDataSource(context),
       child: Text(
-        'data.gov.rs',
+        label,
         style: TextStyle(
           color: Theme.of(context).colorScheme.primary,
           decoration: TextDecoration.underline,
@@ -364,7 +409,7 @@ class _DataSourceLink extends StatelessWidget {
   Future<void> _openDataSource(BuildContext context) async {
     try {
       final opened = await launchUrl(
-        Uri.parse(_dataSourceUrl),
+        Uri.parse(url),
         mode: LaunchMode.externalApplication,
       );
       if (!opened && context.mounted) {

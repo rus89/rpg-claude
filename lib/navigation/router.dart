@@ -29,7 +29,8 @@ GoRouter router(Ref ref) {
     redirect: (context, state) {
       final hasData = ref.read(dataRepositoryProvider).hasValue;
       final isOnLoading = state.matchedLocation == '/ucitavanje';
-      if (!hasData && !isOnLoading) return '/ucitavanje';
+      final isOnAbout = state.matchedLocation == '/o-aplikaciji';
+      if (!hasData && !isOnLoading && !isOnAbout) return '/ucitavanje';
       if (hasData && isOnLoading) return '/pregled';
       return null;
     },

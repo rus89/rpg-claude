@@ -61,7 +61,7 @@ final _snapshot2 = Snapshot(
 final _fixtureSnapshots = [_snapshot1, _snapshot2];
 
 final _farmSizeSnapshot = FarmSizeSnapshot(
-  date: DateTime(2025, 12, 31),
+  date: DateTime(2024, 12, 31),
   records: [
     const FarmSizeRecord(
       regionCode: '1',
@@ -81,7 +81,7 @@ final _farmSizeSnapshot = FarmSizeSnapshot(
 );
 
 final _ageSnapshot = AgeSnapshot(
-  date: DateTime(2025, 12, 31),
+  date: DateTime(2025, 7, 7),
   records: [
     const AgeRecord(
       regionCode: '1',
@@ -148,6 +148,28 @@ Widget _buildApp() => ProviderScope(
 );
 
 void main() {
+  testWidgets('shows loaded coverage and Serbian dates and numbers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Podaci na dan: 31.12.2025'), findsOneWidget);
+    expect(find.text('Period: 30.06.2025 – 31.12.2025'), findsOneWidget);
+    expect(find.text('Učitani snimci: 2 • Opštine: 6'), findsOneWidget);
+    expect(find.text('4.230'), findsOneWidget);
+    expect(find.text('84,6%'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Veličina gazdinstava'),
+      200,
+    );
+    expect(find.text('Veličina — podaci na dan: 31.12.2024'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Starosna struktura nosioca'),
+      200,
+    );
+    expect(find.text('Starost — podaci na dan: 07.07.2025'), findsOneWidget);
+  });
+
   testWidgets('shows total registered and active holdings', (tester) async {
     await tester.pumpWidget(_buildApp());
     await tester.pumpAndSettle();
