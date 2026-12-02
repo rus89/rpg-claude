@@ -1,0 +1,3 @@
+Uvodni vodič i pomoć na ekranima olakšavaju snalaženje u podacima o poljoprivredi.
+Grafikoni, legende i zbirni podaci čitljiviji su na manjim ekranima i uz veći tekst.
+Aplikacija ima novu ikonu i unapređen odeljak „O aplikaciji” sa zvaničnim izvorima podataka.
