@@ -67,16 +67,6 @@ app.*.map.json
 !/.claude/skills/android-emulator-review
 !/.claude/skills/review-findings
 
-# Kimi Code — personal overrides
-.kimi-code/
-!/.kimi-code/
-/.kimi-code/*
-!/.kimi-code/hooks/
-/.kimi-code/hooks/*
-!/.kimi-code/hooks/session-start.sh
-!/.kimi-code/hooks/analyze-on-edit.sh
-!/.kimi-code/mcp.json
-
 # Play Store screenshot pipeline — raw captures are machine-generated
 /assets/screenshots/raw/
 

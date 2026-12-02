@@ -191,20 +191,13 @@ First overlay approach built a `displayNameByNormalised` map from CSV names and 
 - Tile layer `ClientException` logs in tests are noisy but harmless. Could be suppressed if needed.
 - Milan needs to re-test the map on device to verify all municipalities now render with colour.
 
-## 2026-07-22: Kimi Code agent settings replicated from Claude setup
-
-Kimi Code now follows the same project conventions as Claude Code:
+## 2026-07-22: Agent instruction files
 
 - `AGENTS.md` at project root mirrors `CLAUDE.md` (keep the two in sync when editing rules).
-- `.kimi-code/skills/` ports the `release` and `review` skills (with `whenToUse` triggers).
-- `.kimi-code/hooks/` ports the `.claude` hooks. JS hooks are thin wrappers that `require()` the rule engines in `.claude/hooks/` — edit patterns there, not in the wrappers. All hooks self-guard on `cwd` because they register globally in `~/.kimi-code/config.toml`.
-- The `.claude` `UserPromptSubmit` hook command (`flutter analyze --fatal-lints --fatal-performance --fatal-hints --fatal-build`) is broken on the installed Flutter — those flags no longer exist, so it silently never ran the tests. The Kimi port uses `--fatal-infos --fatal-warnings`. The `.claude` original still has the broken flags.
-- `check-memory-freshness.sh` was ported as `check-journal-freshness.sh` against `JOURNAL.md`; first run found stale branch/file refs in entries from Feb–Mar 2026.
-- `.kimi-code/` is gitignored like `.claude/` (personal agent overrides).
 
 ## 2026-07-22: Fixed broken UserPromptSubmit hook in .claude
 
-- `.claude/hooks/session_start.sh` failed on every prompt with exit 64: `flutter analyze` no longer accepts `--fatal-lints --fatal-performance --fatal-hints --fatal-build` (only `--fatal-infos --fatal-warnings` exist). Replaced the flag set to match the Kimi port; hook now exits 0.
+- `.claude/hooks/session_start.sh` failed on every prompt with exit 64: `flutter analyze` no longer accepts `--fatal-lints --fatal-performance --fatal-hints --fatal-build` (only `--fatal-infos --fatal-warnings` exist). Replaced the flag set with `--fatal-infos --fatal-warnings`; hook now exits 0.
 - Timed the corrected gate at ~16s wall clock (analyze + 290 tests), safely inside Claude Code's 60s default hook timeout — but it adds that latency to every single prompt. If it gets annoying, options are moving it to a `Stop` hook or dropping `flutter test` from it.
 - The script is named `session_start.sh` but wired to `UserPromptSubmit` (SessionStart runs `check-memory-freshness.sh`). Left the name alone — renaming would touch `settings.json` too and wasn't part of the fix.
 
@@ -299,6 +292,5 @@ Keychain wrapper stays the supported build command. Release instructions retain
 ## 2026-12-02 — Match force pushes by destination
 
 The shared Bash safety hook checks force flags anywhere in a push and checks
-the destination of each forced `+` refspec. The Kimi wrapper uses the same rule
-engine. Run `scripts/test-hooks.sh` to verify command strings without executing
-pushes.
+the destination of each forced `+` refspec. Run `scripts/test-hooks.sh` to verify
+command strings without executing pushes.
