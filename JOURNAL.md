@@ -280,3 +280,18 @@ The repository registers the SDK’s Dart MCP server for supported agents so a
 trusted clone can use live Flutter inspection. The Explorer pilot attached to
 a running Android debug app and the server returned the visible widget tree
 and a controlled Flutter runtime error.
+
+
+## 2026-12-02 — Android release identity and upload signing
+
+GeoAgro reuses Udahni's committed-version and Serbian-changelog checker. The
+Production lane requires an explicit version, the exact `refs/tags/v<version>`
+checkout and clean source, and pins the starting commit across the build before
+upload. Its regression tests exercise real Git and Fastlane while replacing
+signing and Play upload; no credentials or publication are needed.
+
+Release Gradle tasks now use Saobraćajke's explicit upload-signing guard instead
+of falling back to the debug key. Missing configuration fails with an actionable
+message; debug and profile remain available without upload credentials. The
+Keychain wrapper stays the supported build command. Release instructions retain
+`build/debug-info/` because `flutter clean` removes shipped deobfuscation symbols.
