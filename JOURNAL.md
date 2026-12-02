@@ -295,3 +295,10 @@ of falling back to the debug key. Missing configuration fails with an actionable
 message; debug and profile remain available without upload credentials. The
 Keychain wrapper stays the supported build command. Release instructions retain
 `build/debug-info/` because `flutter clean` removes shipped deobfuscation symbols.
+
+## 2026-12-02 — Match force pushes by destination
+
+The shared Bash safety hook checks force flags anywhere in a push and checks
+the destination of each forced `+` refspec. The Kimi wrapper uses the same rule
+engine. Run `scripts/test-hooks.sh` to verify command strings without executing
+pushes.
