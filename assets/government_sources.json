@@ -1,0 +1,17 @@
+{
+  "disclaimer": "Ova aplikacija ne predstavlja nijedan državni organ.",
+  "sources": [
+    {
+      "label": "data.gov.rs",
+      "url": "https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/"
+    },
+    {
+      "label": "Veličina gazdinstava",
+      "url": "https://data.gov.rs/sr/datasets/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/"
+    },
+    {
+      "label": "Starosna struktura nosilaca",
+      "url": "https://data.gov.rs/sr/datasets/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/"
+    }
+  ]
+}

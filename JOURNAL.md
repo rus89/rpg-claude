@@ -253,3 +253,17 @@ Download outcomes need a dated Console baseline and a later seasonal comparison.
 ## 2026-12-01 — Shared agent tools
 
 The Git task checker and both shared skills travel with the app so a standalone checkout can use them. Each skill has one source under `.agents/skills/` and a local Claude discovery link.
+
+## 2026-12-02 — Government attribution in About and Serbian listing
+
+About reads the exact independence sentence and official source destinations
+from bundled `assets/government_sources.json`; offline availability does not
+depend on loading remote data. Source links retain existing platform actions.
+The Serbian full description now lives at `aso/sr-full-description.txt`, with the
+same sentence in its first paragraph and official URLs on separate lines.
+Publication remains separate from preparing and checking this draft.
+
+The three data.gov.rs catalog pages identify Uprava za agrarna plaćanja as
+publisher and contain the same June 2026 CSV URLs used by the active-holdings,
+farm-size and holder-age loaders. The full listing preserves the reviewed
+independent-app draft and describes dated snapshots without a fixed end date.

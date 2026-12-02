@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/government_sources.dart';
 import '../../layout/breakpoints.dart';
 import '../../layout/screen_scaffold.dart';
 import '../../providers/package_info_provider.dart';
@@ -33,6 +34,16 @@ class OAplikacijiScreen extends ConsumerStatefulWidget {
 }
 
 class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
+  GovernmentSources? _governmentSources;
+
+  @override
+  void initState() {
+    super.initState();
+    GovernmentSources.load().then((sources) {
+      if (mounted) setState(() => _governmentSources = sources);
+    });
+  }
+
   Future<void> _openRate() async {
     try {
       final opened = await launchUrl(
@@ -95,8 +106,8 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
     final showRate = shouldShowRateTile();
     final packageInfo = ref.watch(packageInfoProvider).value;
 
-    const infoCards = [
-      _InfoCard(
+    final infoCards = [
+      const _InfoCard(
         icon: Icons.info_outline,
         title: 'O aplikaciji',
         body:
@@ -114,6 +125,9 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             'organizacijom. Podaci se preuzimaju direktno sa portala '
             'data.gov.rs i koriste se isključivo u informativne i '
             'obrazovne svrhe.',
+        link: _governmentSources == null
+            ? null
+            : Text(_governmentSources!.disclaimer),
       ),
       _InfoCard(
         icon: Icons.open_in_new,
@@ -127,17 +141,10 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
         link: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _DataSourceLink(),
-            _DataSourceLink(
-              label: 'Veličina gazdinstava',
-              url:
-                  'https://data.gov.rs/sr/datasets/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/',
-            ),
-            _DataSourceLink(
-              label: 'Starosna struktura nosilaca',
-              url:
-                  'https://data.gov.rs/sr/datasets/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/',
-            ),
+            for (final source
+                in _governmentSources?.sources ??
+                    <({String label, String url})>[])
+              _DataSourceLink(label: source.label, url: source.url),
           ],
         ),
       ),
@@ -322,14 +329,8 @@ class _InfoCard extends StatelessWidget {
   }
 }
 
-const _dataSourceUrl =
-    'https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/';
-
 class _DataSourceLink extends StatelessWidget {
-  const _DataSourceLink({
-    this.label = 'data.gov.rs',
-    this.url = _dataSourceUrl,
-  });
+  const _DataSourceLink({required this.label, required this.url});
 
   final String label;
   final String url;

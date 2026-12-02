@@ -1,0 +1,19 @@
+GeoAgro Srbija je nezavisna aplikacija izdavača Serbia Open Data.
+Ova aplikacija ne predstavlja nijedan državni organ.
+Nije zvanična aplikacija državne uprave.
+
+Aplikacija prikazuje javno dostupne podatke o poljoprivrednim gazdinstvima u Srbiji. Možete da pretražujete opštine, uporedite broj aktivnih gazdinstava na mapi i pratite promene kroz godine. Grafikoni prikazuju podatke prema obliku organizovanja, veličini gazdinstva i starosti nosilaca.
+
+Podaci se prikazuju kao datirani snimci iz objavljenih skupova, a ne kao podaci u realnom vremenu. Dostupnost i periodi zavise od izvornog skupa. Aplikacija služi informisanju i obrazovanju.
+
+Izvori podataka
+Izdavač izvornih skupova: Uprava za agrarna plaćanja, preko Portala otvorenih podataka Republike Srbije (data.gov.rs).
+
+Registrovana i aktivna poljoprivredna gazdinstva
+https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/
+
+Veličina gazdinstava
+https://data.gov.rs/sr/datasets/velichina-pg-poljoprivrednikh-gazdinstava-u-republitsi-srbiji/
+
+Starosna struktura nosilaca
+https://data.gov.rs/sr/datasets/rpg-broj-nosiotsa-aktivnikh-gazdinstava-prema-starosnoj-strukturi/

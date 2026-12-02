@@ -16,6 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(() => rootBundle.evict('assets/government_sources.json'));
   for (final width in [390.0, 1200.0]) {
     testWidgets('centers app identity above information at width $width', (
       tester,
@@ -40,7 +42,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       final logo = find.byType(Image);
       expect(logo, findsOneWidget);
@@ -154,7 +156,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       final replay = find.ancestor(
         of: find.text('Ponovi uvod'),
@@ -227,7 +229,7 @@ void main() {
         child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
       ),
     );
-    await tester.pumpAndSettle();
+    await _settleAbout(tester);
     await tester.scrollUntilVisible(find.text('Ponovi uvod'), 150);
     final replay = find.ancestor(
       of: find.text('Ponovi uvod'),
@@ -235,12 +237,12 @@ void main() {
     );
     expect(replay, findsOneWidget);
     await tester.tapAt(tester.getTopRight(replay) + const Offset(-4, 4));
-    await tester.pumpAndSettle();
+    await _settleAbout(tester);
     expect(find.byType(Introduction), findsOneWidget);
     expect(find.text('Dobrodošli'), findsOneWidget);
     expect(find.bySemanticsLabel('Korak 1 od 5'), findsOneWidget);
     await tester.tap(find.text('Preskoči'));
-    await tester.pumpAndSettle();
+    await _settleAbout(tester);
     expect(find.byType(Introduction), findsNothing);
     expect(find.byType(OAplikacijiScreen), findsOneWidget);
     final preferences = await SharedPreferences.getInstance();
@@ -279,7 +281,7 @@ void main() {
     await tester.pumpWidget(
       const ProviderScope(child: MaterialApp(home: OAplikacijiScreen())),
     );
-    await tester.pumpAndSettle();
+    await _settleAbout(tester);
     expect(find.text('Serbia Open Data'), findsOneWidget);
     expect(find.text('Verzija 1.0.1+4'), findsOneWidget);
     expect(find.textContaining('starosnoj strukturi'), findsWidgets);
@@ -303,7 +305,7 @@ void main() {
           child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
       expect(find.text('Oceni aplikaciju'), findsOneWidget);
       expect(find.text('Pošalji povratnu informaciju'), findsOneWidget);
     });
@@ -322,7 +324,7 @@ void main() {
           child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       expect(find.text('Politika privatnosti'), findsOneWidget);
       expect(find.byIcon(Icons.privacy_tip_outlined), findsOneWidget);
@@ -350,7 +352,7 @@ void main() {
           child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       final data = tester
           .getSemantics(find.byIcon(Icons.star_rate))
@@ -451,7 +453,7 @@ void main() {
           child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
     }
 
     testWidgets('rate tile shows link error snackbar when launch throws', (
@@ -461,7 +463,7 @@ void main() {
       await pumpAt(tester, size: const Size(800, 2000));
 
       await tester.tap(find.text('Oceni aplikaciju'));
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       expect(tester.takeException(), isNull);
       expect(find.text('Nije moguće otvoriti link.'), findsOneWidget);
@@ -474,7 +476,7 @@ void main() {
         await pumpAt(tester, size: const Size(800, 2000));
 
         await tester.tap(find.text('Oceni aplikaciju'));
-        await tester.pumpAndSettle();
+        await _settleAbout(tester);
 
         expect(tester.takeException(), isNull);
         expect(find.text('Nije moguće otvoriti link.'), findsOneWidget);
@@ -485,7 +487,7 @@ void main() {
       final launcher = await installLauncher();
       await pumpAt(tester, size: const Size(800, 2000));
       await tester.tap(find.text('Sve aplikacije'));
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
       expect(
         launcher.launched.single,
         'https://rus89.github.io/serbia-open-data-website/',
@@ -506,13 +508,13 @@ void main() {
           child: MaterialApp(theme: appTheme, home: const OAplikacijiScreen()),
         ),
       );
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
       await tester.scrollUntilVisible(
         find.text('Pošalji povratnu informaciju'),
         150,
       );
       await tester.tap(find.text('Pošalji povratnu informaciju'));
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
       expect(
         Uri.parse(launcher.launched.single).queryParameters['body'],
         isEmpty,
@@ -527,7 +529,7 @@ void main() {
       await pumpAt(tester, size: const Size(800, 2000));
 
       await tester.tap(find.text('Politika privatnosti'));
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       expect(tester.takeException(), isNull);
       expect(launcher.launched, hasLength(1));
@@ -544,7 +546,7 @@ void main() {
       await pumpAt(tester, size: const Size(800, 2000));
 
       await tester.tap(find.text('Politika privatnosti'));
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       expect(tester.takeException(), isNull);
       expect(find.text('Nije moguće otvoriti link.'), findsOneWidget);
@@ -557,7 +559,7 @@ void main() {
         await pumpAt(tester, size: const Size(800, 2000));
 
         await tester.tap(find.text('Politika privatnosti'));
-        await tester.pumpAndSettle();
+        await _settleAbout(tester);
 
         expect(tester.takeException(), isNull);
         expect(find.text('Nije moguće otvoriti link.'), findsOneWidget);
@@ -571,7 +573,7 @@ void main() {
         await pumpAt(tester, size: const Size(800, 2000));
 
         await tester.tap(find.text('Pošalji povratnu informaciju'));
-        await tester.pumpAndSettle();
+        await _settleAbout(tester);
 
         expect(tester.takeException(), isNull);
         // The SnackBar text must surface the fallback email so the user has
@@ -609,10 +611,10 @@ void main() {
         await pumpAt(tester, size: const Size(800, 2000));
 
         await tester.tap(find.text('Pošalji povratnu informaciju'));
-        await tester.pumpAndSettle();
+        await _settleAbout(tester);
 
         await tester.tap(find.text('Kopiraj'));
-        await tester.pumpAndSettle();
+        await _settleAbout(tester);
 
         expect(clipboardCalls, hasLength(1));
         final args = clipboardCalls.single.arguments as Map;
@@ -628,7 +630,7 @@ void main() {
 
       await tester.ensureVisible(find.text('data.gov.rs'));
       await tester.tap(find.text('data.gov.rs'));
-      await tester.pumpAndSettle();
+      await _settleAbout(tester);
 
       expect(tester.takeException(), isNull);
       expect(find.text('Nije moguće otvoriti link.'), findsOneWidget);
@@ -655,4 +657,12 @@ class _RecordingUrlLauncher extends Fake
 
   @override
   Future<bool> canLaunch(String url) async => true;
+}
+
+Future<void> _settleAbout(WidgetTester tester) async {
+  // Bundled assets finish on the real event loop, outside the widget test clock.
+  await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  });
+  await tester.pumpAndSettle();
 }

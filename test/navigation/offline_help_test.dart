@@ -47,6 +47,10 @@ void main() {
       '/o-aplikaciji',
     );
     expect(find.text('Serbia Open Data'), findsOneWidget);
+    expect(
+      find.text('Ova aplikacija ne predstavlja nijedan državni organ.'),
+      findsOneWidget,
+    );
     await tester.scrollUntilVisible(find.text('Politika privatnosti'), 150);
     expect(find.text('Politika privatnosti'), findsOneWidget);
     expect(find.text('Vodič kroz aplikaciju'), findsNothing);

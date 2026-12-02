@@ -56,5 +56,6 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/government_sources.json
     - assets/icon/app_icon.png
     - assets/geojson/serbia_municipalities.geojson
