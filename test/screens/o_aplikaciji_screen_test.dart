@@ -660,9 +660,17 @@ class _RecordingUrlLauncher extends Fake
 }
 
 Future<void> _settleAbout(WidgetTester tester) async {
-  // Bundled assets finish on the real event loop, outside the widget test clock.
-  await tester.runAsync(() async {
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-  });
-  await tester.pumpAndSettle();
+  // Let bundled asset I/O finish, then check a bounded number of frames.
+  for (var attempt = 0; attempt < 20; attempt++) {
+    await tester.runAsync(() => Future<void>(() {}));
+    await tester.pump();
+    if (find
+        .text('Ova aplikacija ne predstavlja nijedan državni organ.')
+        .evaluate()
+        .isNotEmpty) {
+      await tester.pumpAndSettle();
+      return;
+    }
+  }
+  fail('The bundled government disclaimer did not render after 20 frames.');
 }

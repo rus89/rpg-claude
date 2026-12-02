@@ -44,9 +44,17 @@ void main() {
     await tester.tap(find.text('Preskoči'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('O aplikaciji i pomoć'));
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    });
+    // Let bundled asset I/O finish, then check a bounded number of frames.
+    for (var attempt = 0; attempt < 20; attempt++) {
+      await tester.runAsync(() => Future<void>(() {}));
+      await tester.pump();
+      if (find
+          .text('Ova aplikacija ne predstavlja nijedan državni organ.')
+          .evaluate()
+          .isNotEmpty) {
+        break;
+      }
+    }
     await tester.pumpAndSettle();
     expect(
       container.read(routerProvider).routeInformationProvider.value.uri.path,
@@ -55,8 +63,12 @@ void main() {
     final disclaimer = find.text(
       'Ova aplikacija ne predstavlja nijedan državni organ.',
     );
-    await tester.ensureVisible(disclaimer);
-    expect(disclaimer.hitTestable(), findsOneWidget);
+    expect(
+      disclaimer.hitTestable(),
+      findsOneWidget,
+      reason:
+          'Show the exact disclaimer in the initial About viewport, directly under the publisher.',
+    );
     const sources = {
       'data.gov.rs':
           'https://data.gov.rs/sr/datasets/rpg-broj-svikh-registrovanikh-poljoprivrednikh-gazdinstava-aktivna-gazdinstva/',

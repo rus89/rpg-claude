@@ -267,3 +267,9 @@ The three data.gov.rs catalog pages identify Uprava za agrarna plaćanja as
 publisher and contain the same June 2026 CSV URLs used by the active-holdings,
 farm-size and holder-age loaders. The full listing preserves the reviewed
 independent-app draft and describes dated snapshots without a fixed end date.
+
+The exact disclaimer is placed in the identity header immediately below the
+publisher so it is visible on opening About on a phone. The focused build test
+asserts initial-viewport visibility before scrolling and pins every required
+source URL independently of the asset. Asset I/O gets real event-loop turns with a bounded frame check; no timed
+I/O sleep is used.

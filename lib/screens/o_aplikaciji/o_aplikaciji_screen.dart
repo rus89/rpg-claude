@@ -116,7 +116,7 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             'data.gov.rs. Cilj aplikacije je obrazovni — da omogući svim '
             'zainteresovanim građanima lak pristup ovim podacima.',
       ),
-      _InfoCard(
+      const _InfoCard(
         icon: Icons.gavel,
         title: 'Napomena o nezavisnosti',
         body:
@@ -125,9 +125,6 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
             'organizacijom. Podaci se preuzimaju direktno sa portala '
             'data.gov.rs i koriste se isključivo u informativne i '
             'obrazovne svrhe.',
-        link: _governmentSources == null
-            ? null
-            : Text(_governmentSources!.disclaimer),
       ),
       _InfoCard(
         icon: Icons.open_in_new,
@@ -193,6 +190,13 @@ class _OAplikacijiScreenState extends ConsumerState<OAplikacijiScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text('Serbia Open Data', textAlign: TextAlign.center),
+                  if (_governmentSources != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _governmentSources!.disclaimer,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   const SizedBox(height: 4),
                   const Text(
                     'Poljoprivredna gazdinstva u Srbiji',
