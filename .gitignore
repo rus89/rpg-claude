@@ -75,6 +75,7 @@ app.*.map.json
 /.kimi-code/hooks/*
 !/.kimi-code/hooks/session-start.sh
 !/.kimi-code/hooks/analyze-on-edit.sh
+!/.kimi-code/mcp.json
 
 # Play Store screenshot pipeline — raw captures are machine-generated
 /assets/screenshots/raw/
